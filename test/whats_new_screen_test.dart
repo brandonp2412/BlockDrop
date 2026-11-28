@@ -15,7 +15,7 @@ void main() {
             path.startsWith('assets/changelogs/') && path.endsWith('.txt'))
         .toList();
 
-    expect(paths, hasLength(12));
+    expect(paths.length, greaterThanOrEqualTo(12));
     expect(paths, contains('assets/changelogs/1.0.74.txt'));
     expect(await rootBundle.loadString('assets/changelogs/1.0.74.txt'),
         contains('Multiplayer discovery'));

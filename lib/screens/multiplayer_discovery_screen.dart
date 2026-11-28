@@ -162,6 +162,10 @@ class _MultiplayerDiscoveryScreenState
         _manager.onError = _showError;
         if (closeDiscovery == true) {
           Navigator.of(context).pop();
+        } else if (_manager.state == MultiplayerState.inLobby) {
+          // Both players returned to the same connected lobby.
+        } else if (_manager.state == MultiplayerState.inGame) {
+          _onManagerChanged();
         } else {
           _manager.backToDiscovery();
           unawaited(_disconnectWifiDirect());

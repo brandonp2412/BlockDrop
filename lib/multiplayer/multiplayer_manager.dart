@@ -100,6 +100,14 @@ class MultiplayerManager extends ChangeNotifier {
   bool opponentIsGameOver = false;
   String? opponentName;
 
+  /// Whether the authenticated opponent is still connected for a replay.
+  bool get canReplay => _peerSocket != null || _onlineConnection != null;
+
+  /// Whether this player has opted to return to the existing lobby.
+  bool get replayRequested => _replayRequested;
+  bool _replayRequested = false;
+  bool _opponentReplayRequested = false;
+
   // Callbacks – set by the UI layer
   void Function(String fromName)? onInviteReceived;
   void Function(int lines)? onGarbageReceived;
@@ -632,6 +640,7 @@ class MultiplayerManager extends ChangeNotifier {
   /// Host only – sends game_start to guest then changes own state.
   void startGame() {
     if (state != MultiplayerState.inLobby || !_isHost) return;
+    _resetMatchState();
     final config = _createGameStartConfig();
     _send(config.toGameStartMessage());
     state = MultiplayerState.inGame;
@@ -687,6 +696,33 @@ class MultiplayerManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Requests a return to the existing lobby without closing the transport.
+  void requestReplay() {
+    if (state != MultiplayerState.gameOver || !canReplay || _replayRequested)
+      return;
+    _replayRequested = true;
+    _send({'type': 'replay_ready'});
+    _completeReplayIfReady();
+  }
+
+  void _completeReplayIfReady() {
+    if (_replayRequested && _opponentReplayRequested) {
+      _resetMatchState();
+      state = MultiplayerState.inLobby;
+    }
+    notifyListeners();
+  }
+
+  void _resetMatchState() {
+    opponentIsGameOver = false;
+    opponentBoard = List.filled(200, 0);
+    opponentScore = 0;
+    opponentLines = 0;
+    sharedPieceSeed = null;
+    _replayRequested = false;
+    _opponentReplayRequested = false;
+  }
+
   /// Returns to discovery after a finished or abandoned match.
   void backToDiscovery() {
     final socket = _peerSocket;
@@ -717,10 +753,7 @@ class MultiplayerManager extends ChangeNotifier {
   void _resetAfterConnection({bool rotateToken = true}) {
     state = MultiplayerState.discovering;
     opponentName = null;
-    opponentIsGameOver = false;
-    opponentBoard = List.filled(200, 0);
-    opponentScore = 0;
-    opponentLines = 0;
+    _resetMatchState();
     _isHost = _tcpServer != null;
     _resetGameConfig();
     if (_tcpServer != null && rotateToken) _rotatePairingToken();
@@ -892,6 +925,7 @@ class MultiplayerManager extends ChangeNotifier {
 
       case 'game_start':
         if (state == MultiplayerState.inLobby && !_isHost) {
+          _resetMatchState();
           final config = MultiplayerGameConfig.fromGameStartMessage(msg);
           gameMode = config.mode;
           sharedPieceSeed = config.pieceSeed;
@@ -904,10 +938,13 @@ class MultiplayerManager extends ChangeNotifier {
         }
 
       case 'garbage':
-        if (state == MultiplayerState.inGame &&
+        if ((state == MultiplayerState.inGame ||
+                state == MultiplayerState.gameOver) &&
             msg['lines'] is int &&
             (msg['lines'] as int) > 0) {
-          onGarbageReceived?.call(msg['lines'] as int);
+          if (state == MultiplayerState.inGame) {
+            onGarbageReceived?.call(msg['lines'] as int);
+          }
         } else {
           unawaited(_rejectSocket(socket, 'unexpected'));
         }
@@ -948,6 +985,16 @@ class MultiplayerManager extends ChangeNotifier {
         opponentScore = msg['score'] as int;
         notifyListeners();
 
+      case 'replay_ready':
+        if ((state == MultiplayerState.gameOver ||
+                state == MultiplayerState.inGame) &&
+            opponentIsGameOver) {
+          _opponentReplayRequested = true;
+          _completeReplayIfReady();
+        } else {
+          unawaited(_rejectSocket(socket, 'unexpected'));
+        }
+
       case 'quit':
         _handleDisconnect(socket);
       default:
@@ -973,6 +1020,8 @@ class MultiplayerManager extends ChangeNotifier {
 
     if (prevState == MultiplayerState.gameOver ||
         state == MultiplayerState.gameOver) {
+      _replayRequested = false;
+      _opponentReplayRequested = false;
       if (authenticated && _tcpServer != null) _rotatePairingToken();
       notifyListeners();
       return;

@@ -50,6 +50,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
   // Result overlay
   bool _showResult = false;
   bool _iWon = false;
+  bool _returningToLobby = false;
 
   // Incoming garbage flash
   int _incomingGarbage = 0;
@@ -164,7 +165,12 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
   }
 
   void _onManagerChanged() {
-    if (!mounted) return;
+    if (!mounted || _returningToLobby) return;
+    if (_showResult && widget.manager.state == MultiplayerState.inLobby) {
+      _returningToLobby = true;
+      Navigator.of(context).pop(false);
+      return;
+    }
     setState(() {});
     if (widget.manager.opponentIsGameOver && _gameActive && !_showResult) {
       _finishGame(
@@ -291,8 +297,12 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
     _gameLogic.removeListener(_onGameStateChanged);
     _gameLogic.dispose();
     widget.manager.removeListener(_onManagerChanged);
-    widget.manager.onGarbageReceived = null;
-    widget.manager.onError = null;
+    if (widget.manager.onGarbageReceived == _onGarbageReceived) {
+      widget.manager.onGarbageReceived = null;
+    }
+    if (widget.manager.onError == _onNetworkError) {
+      widget.manager.onError = null;
+    }
     _audioService.dispose();
     super.dispose();
   }
@@ -934,11 +944,24 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
                   Expanded(
                     child: OutlinedButton(
                       autofocus: true,
-                      onPressed: () => Navigator.of(context).pop(false),
+                      onPressed: widget.manager.replayRequested
+                          ? null
+                          : () {
+                              if (widget.manager.canReplay) {
+                                widget.manager.requestReplay();
+                              } else {
+                                Navigator.of(context).pop(false);
+                              }
+                            },
                       style: OutlinedButton.styleFrom(
                         shape: buttonBorderShape(style),
                       ),
-                      child: Text(context.l10n.text('Play Again')),
+                      child: Text(widget.manager.replayRequested
+                          ? context.l10n
+                              .text('Waiting for {name} to respond…', {
+                              'name': widget.manager.opponentName ?? '…',
+                            })
+                          : context.l10n.text('Play Again')),
                     ),
                   ),
                   const SizedBox(width: 12),

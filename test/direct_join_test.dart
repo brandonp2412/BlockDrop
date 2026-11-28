@@ -136,6 +136,65 @@ void main() {
     expect(guest.isHost, isFalse);
   });
 
+  for (final hostFirst in [true, false]) {
+    test('replay preserves the connected lobby (host first: $hostFirst)',
+        () async {
+      final host = MultiplayerManager(playerName: 'Host');
+      final guest = MultiplayerManager(playerName: 'Guest');
+      addTearDown(host.dispose);
+      addTearDown(guest.dispose);
+      await host.startHosting(port: 0);
+      final invite = host.hostingInvite('127.0.0.1');
+      await guest.joinHost(invite);
+      await waitUntil(() => host.state == MultiplayerState.invited);
+      host.acceptInvite();
+      await waitUntil(() => guest.state == MultiplayerState.inLobby);
+      host.setGameMode(MultiplayerGameMode.sharedPieces);
+      host.enableHold = false;
+      for (var round = 0; round < 3; round++) {
+        host.startGame();
+        await waitUntil(() => guest.state == MultiplayerState.inGame);
+        expect(guest.gameConfig.pieceSeed, host.gameConfig.pieceSeed);
+        expect(guest.enableHold, isFalse);
+        expect(host.opponentIsGameOver, isFalse);
+        expect(guest.opponentIsGameOver, isFalse);
+        host.sendBoardSnapshot(List.filled(200, 1), 100, 2);
+        guest.sendBoardSnapshot(List.filled(200, 2), 200, 3);
+        host.sendGameOver(100);
+        guest.sendGameOver(200);
+        await waitUntil(
+            () => host.opponentIsGameOver && guest.opponentIsGameOver);
+        final first = hostFirst ? host : guest;
+        final second = hostFirst ? guest : host;
+        first.requestReplay();
+        expect(first.replayRequested, isTrue);
+        expect(first.state, MultiplayerState.gameOver);
+        expect(second.state, MultiplayerState.gameOver);
+        second.requestReplay();
+        await waitUntil(() =>
+            host.state == MultiplayerState.inLobby &&
+            guest.state == MultiplayerState.inLobby);
+        for (final manager in [host, guest]) {
+          expect(manager.canReplay, isTrue);
+          expect(manager.replayRequested, isFalse);
+          expect(manager.opponentIsGameOver, isFalse);
+          expect(manager.opponentBoard, everyElement(0));
+          expect(manager.opponentScore, 0);
+          expect(manager.opponentLines, 0);
+          expect(manager.gameMode, MultiplayerGameMode.sharedPieces);
+        }
+        expect(host.opponentName, 'Guest');
+        expect(guest.opponentName, 'Host');
+        expect(host.isHost, isTrue);
+        expect(guest.isHost, isFalse);
+        expect(host.pairingToken, invite.token);
+      }
+      host.backToDiscovery();
+      await waitUntil(() => guest.state == MultiplayerState.discovering);
+      expect(guest.canReplay, isFalse);
+    });
+  }
+
   test('invalid, expired and wrong-version join are rejected; host recovers',
       () async {
     var now = DateTime.utc(2026, 11, 3);

@@ -147,7 +147,37 @@ def run(browser, url, artifacts):
         host.screenshot(path=artifacts / "host-result.png")
         guest.screenshot(path=artifacts / "guest-result.png")
     exact(host, "Play Again").click()
+    assert exact(guest, "Play Again").is_visible()
     exact(guest, "Play Again").click()
+    exact(host, "Start Game").wait_for()
+    exact(guest, "Waiting for host to start…").wait_for()
+    for page in (host, guest):
+        assert page.evaluate("window.multiplayerProof.peers.length") == 1
+        assert page.evaluate("window.multiplayerProof.peers[0].connectionState") == "connected"
+    if artifacts:
+        host.screenshot(path=artifacts / "host-replay-lobby.png")
+        guest.screenshot(path=artifacts / "guest-replay-lobby.png")
+    for page in (host, guest):
+        page.evaluate("window.multiplayerProof.incoming.length = 0")
+    exact(host, "Start Game").click()
+    for page in (host, guest):
+        page.wait_for_function("window.multiplayerProof.incoming.some(message => message.type === 'board_snapshot')")
+        exact(page, "YOU").wait_for()
+    if artifacts:
+        host.screenshot(path=artifacts / "host-replay-playing.png")
+        guest.screenshot(path=artifacts / "guest-replay-playing.png")
+    for _ in range(28):
+        if exact(guest, "Play Again").is_visible():
+            break
+        guest.keyboard.press("Space", delay=50)
+        guest.wait_for_timeout(275)
+    exact(guest, "Game Over").wait_for()
+    exact(host, "You Win!").wait_for()
+    exact(guest, "Play Again").click()
+    exact(host, "Play Again").click()
+    exact(host, "Start Game").wait_for()
+    exact(guest, "Waiting for host to start…").wait_for()
+    exact(host, "Leave Lobby").click()
     exact(host, "Host online game").wait_for()
     exact(guest, "Host online game").wait_for()
 
@@ -176,6 +206,7 @@ def run(browser, url, artifacts):
             "signalling closed before gameplay",
             "bidirectional board snapshots and displayed scores",
             "one match result per player after invite guest tops out",
+            "both players replay in the same lobby and data channel",
             "one-use invite is rejected after the match",
             "host decline reaches the guest and frees the lobby",
         ],
