@@ -382,6 +382,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     controller: _searchController,
                     query: _searchQuery,
                     colorScheme: colorScheme,
+                    style: widget.settings.style,
                     onChanged: (value) => setState(
                       () => _searchQuery = value.trim().toLowerCase(),
                     ),
@@ -1096,6 +1097,7 @@ class _SettingsSearchBar extends StatelessWidget {
   final TextEditingController controller;
   final String query;
   final ColorScheme colorScheme;
+  final AppStyle style;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
 
@@ -1104,12 +1106,23 @@ class _SettingsSearchBar extends StatelessWidget {
     required this.controller,
     required this.query,
     required this.colorScheme,
+    required this.style,
     required this.onChanged,
     required this.onClear,
   });
 
   @override
   Widget build(BuildContext context) {
+    final panel = panelDecoration(style, colorScheme);
+    final borderRadius = panelBorderRadius(style);
+    final panelBorder = panel.border;
+    final borderSide = panelBorder is Border
+        ? panelBorder.top
+        : BorderSide(color: colorScheme.outlineVariant);
+
+    OutlineInputBorder inputBorder(BorderSide side) =>
+        OutlineInputBorder(borderRadius: borderRadius, borderSide: side);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
       child: Focus(
@@ -1126,9 +1139,14 @@ class _SettingsSearchBar extends StatelessWidget {
           controller: controller,
           key: const ValueKey('settings-search'),
           onChanged: onChanged,
+          style: TextStyle(color: colorScheme.onSurface),
+          cursorColor: colorScheme.primary,
           decoration: InputDecoration(
             hintText: context.l10n.text('Search settings'),
+            hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
             prefixIcon: const Icon(Icons.search),
+            prefixIconColor: colorScheme.onSurfaceVariant,
+            suffixIconColor: colorScheme.onSurfaceVariant,
             suffixIcon: query.isEmpty
                 ? null
                 : IconButton(
@@ -1137,18 +1155,14 @@ class _SettingsSearchBar extends StatelessWidget {
                     icon: const Icon(Icons.close),
                   ),
             filled: true,
-            fillColor: colorScheme.surfaceContainerLow,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: colorScheme.outlineVariant),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: colorScheme.outlineVariant),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+            fillColor: panel.color ?? colorScheme.surfaceContainerLow,
+            border: inputBorder(borderSide),
+            enabledBorder: inputBorder(borderSide),
+            focusedBorder: inputBorder(
+              borderSide.copyWith(
+                color: colorScheme.primary,
+                width: borderSide.width + 0.5,
+              ),
             ),
           ),
         ),
