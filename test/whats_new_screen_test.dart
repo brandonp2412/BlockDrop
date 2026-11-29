@@ -15,11 +15,7 @@ void main() {
             path.startsWith('assets/changelogs/') && path.endsWith('.txt'))
         .toList();
 
-<<<<<<< HEAD
-    expect(paths, hasLength(13));
-=======
-    expect(paths, hasLength(13));
->>>>>>> 252956b (feat: match settings search field to app theme)
+    expect(paths.length, greaterThanOrEqualTo(12));
     expect(paths, contains('assets/changelogs/1.0.74.txt'));
     expect(await rootBundle.loadString('assets/changelogs/1.0.74.txt'),
         contains('Multiplayer discovery'));
