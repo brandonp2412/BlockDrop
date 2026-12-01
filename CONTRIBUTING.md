@@ -9,12 +9,11 @@ The catalogue uses a separate Flutter web capture entry point. Run these command
 from the repository root to build a local copy of the GitHub Pages gallery.
 
 ```sh
-python -m pip install patchright==1.64.4
-python -m patchright install chromium
+ # Install matching Chrome and ChromeDriver before running.
 flutter build web --release --no-wasm-dry-run --no-web-resources-cdn \
   --target=integration_test/screenshot_catalogue_test.dart \
   --output=build/screenshot-catalogue
-python scripts/capture-screenshots.py --full \
+dart run tool/capture_screenshots.dart --full \
   --web build/screenshot-catalogue --output build/screenshot-captures --gallery build/screenshot-gallery
 ```
 

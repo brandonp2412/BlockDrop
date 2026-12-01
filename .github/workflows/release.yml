@@ -146,10 +146,6 @@ jobs:
           flutter/bin/flutter --version
           flutter/bin/flutter config --no-analytics
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Build screenshot fixtures
         run: |
           flutter pub get --enforce-lockfile
@@ -157,12 +153,12 @@ jobs:
 
       - name: Install Chromium
         run: |
-          python -m pip install patchright==1.64.4
-          python -m patchright install --with-deps chromium
+          google-chrome --version
+          chromedriver --version
 
       - name: Capture all screenshot profiles
         run: |
-          python scripts/capture-screenshots.py --web build/web --output "$RUNNER_TEMP/flex-screenshots"
+          dart run tool/capture_screenshots.dart --chrome-binary "$(command -v google-chrome)" --jobs 2 --web build/web --output "$RUNNER_TEMP/flex-screenshots"
 
       - name: Upload phoneScreenshots
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -208,10 +204,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Build screenshot fixtures
         run: |
           export PATH="$PWD/flutter/bin:$PATH"
@@ -221,9 +213,9 @@ jobs:
 
       - name: Capture full screenshot gallery
         run: |
-          python -m pip install patchright==1.64.4
-          python -m patchright install --with-deps chromium
-          python scripts/capture-screenshots.py --full --web "$RUNNER_TEMP/gallery-fixture" --output "$RUNNER_TEMP/blockdrop-full-screenshots" --gallery "$RUNNER_TEMP/blockdrop-gallery"
+          google-chrome --version
+          chromedriver --version
+          dart run tool/capture_screenshots.dart --chrome-binary "$(command -v google-chrome)" --jobs 2 --full --web "$RUNNER_TEMP/gallery-fixture" --output "$RUNNER_TEMP/blockdrop-full-screenshots" --gallery "$RUNNER_TEMP/blockdrop-gallery"
 
       - name: Upload full screenshot gallery
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
