@@ -213,6 +213,7 @@ jobs:
 
       - name: Capture full screenshot gallery
         run: |
+          export PATH="$PWD/flutter/bin:$PATH"
           google-chrome --version
           chromedriver --version
           dart run tool/capture_screenshots.dart --chrome-binary "$(command -v google-chrome)" --jobs 2 --full --web "$RUNNER_TEMP/gallery-fixture" --output "$RUNNER_TEMP/blockdrop-full-screenshots" --gallery "$RUNNER_TEMP/blockdrop-gallery"
