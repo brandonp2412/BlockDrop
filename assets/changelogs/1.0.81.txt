@@ -1,0 +1,1 @@
+Play Again keeps both players in their existing lobby, ready for another match without reconnecting.
