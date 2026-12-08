@@ -103,6 +103,7 @@ Future<void> main(List<String> arguments) async {
                     'binary': binary,
                   'args': [
                     '--headless',
+                    '--class=hidden',
                     '--no-sandbox',
                     '--disable-dev-shm-usage',
                     '--lang=en-US',
