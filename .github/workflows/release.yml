@@ -5,10 +5,6 @@ on:
     branches: [main]
     paths-ignore:
       - "pubspec.yaml"
-  # GitHub cron cannot express a true fortnightly interval. Run weekly,
-  # then release when the previous publication was at least two UTC weeks ago.
-  schedule:
-    - cron: "0 2 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +16,7 @@ concurrency:
 
 jobs:
   release-gate:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,61 +26,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check release cadence and changes
+      - name: Require handwritten release notes
         id: cadence
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
         run: |
-          set -euo pipefail
-
-          version=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)
-          IFS='.' read -ra parts <<< "$version"
-          next="${parts[0]}.${parts[1]}.$((parts[2] + 1))"
-          if ! python3 scripts/release_notes.py "release-notes/$next.txt"; then
-            if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then exit 1; fi
-            echo "::notice::Waiting for handwritten notes for $next."
-            echo "should_release=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-            echo "should_release=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          release_json="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" 2>/dev/null || true)"
-          if [[ -z "$release_json" ]]; then
-            echo "should_release=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          latest_tag="$(jq -r '.tag_name // empty' <<<"$release_json")"
-          published_at="$(jq -r '.published_at // empty' <<<"$release_json")"
-          if [[ -z "$latest_tag" || -z "$published_at" ]]; then
-            echo "should_release=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          ahead="$(gh api "repos/$GITHUB_REPOSITORY/compare/$latest_tag...$GITHUB_SHA" --jq '.ahead_by' 2>/dev/null || echo 1)"
-          if [[ "$ahead" == "0" ]]; then
-            echo "No commits since $latest_tag; skipping scheduled release."
-            echo "should_release=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          published_epoch="$(date -u -d "$published_at" +%s)"
-          now_epoch="$(date -u +%s)"
-          # Unix epoch was a Thursday; offset to Monday-based UTC calendar weeks
-          # so build duration cannot postpone the next release by another week.
-          published_week=$(( (published_epoch + 259200) / 604800 ))
-          current_week=$(( (now_epoch + 259200) / 604800 ))
-          if (( current_week - published_week < 2 )); then
-            echo "Latest release was less than two UTC weeks ago; skipping scheduled release."
-            echo "should_release=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
+          python3 scripts/release_notes.py "release-notes/$(scripts/next_version.sh).txt"
           echo "should_release=true" >> "$GITHUB_OUTPUT"
 
   quality-checks:
@@ -311,7 +256,7 @@ jobs:
           test "$play_fingerprint" = "C5AFE55B3B7C50F43AAA1F14F8E38E922C0FFC814324B3A5009BC1C070E4284B" || { echo 'Wrong Play upload signing certificate' >&2; exit 1; }
 
   version-bump:
-    if: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.release-gate.outputs.should_release == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && needs.release-gate.outputs.should_release == 'true' }}
     needs: [release-gate, quality-checks, generate-screenshots, signing-preflight]
     runs-on: ubuntu-latest
     permissions:
