@@ -393,152 +393,157 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen>
       physics: const NeverScrollableScrollPhysics(),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Hold / Next sidebar ──────────────────────────────────────
-            SizedBox(
-              width: sidebarW,
-              child: Column(
-                children: [
-                  if (_gameLogic.enableHold)
+        child: Directionality(
+          textDirection: ui.TextDirection.ltr,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Hold / Next sidebar ──────────────────────────────────────
+              SizedBox(
+                width: sidebarW,
+                child: Column(
+                  children: [
+                    if (_gameLogic.enableHold)
+                      _buildSidebarPieceBox(
+                        label: context.l10n.text('HOLD'),
+                        size: sidebarW,
+                        cs: cs,
+                        decorateBox: false,
+                        onTap: () {
+                          if (_gameActive &&
+                              _gameLogic.isGameRunning &&
+                              !_gameLogic.isGameOver &&
+                              !_gameLogic.isPaused) {
+                            _gameLogic.holdPiece();
+                          }
+                        },
+                        child: HoldPieceDisplay(
+                          piece: _gameLogic.heldPiece,
+                          style: widget.settings.style,
+                          boxSize: sidebarW,
+                          isAvailable: _gameLogic.canHold,
+                        ),
+                      ),
+                    if (_gameLogic.enableHold) const SizedBox(height: 8),
                     _buildSidebarPieceBox(
-                      label: context.l10n.text('HOLD'),
+                      label: context.l10n.text('NEXT'),
                       size: sidebarW,
                       cs: cs,
                       decorateBox: false,
-                      onTap: () {
-                        if (_gameActive &&
-                            _gameLogic.isGameRunning &&
-                            !_gameLogic.isGameOver &&
-                            !_gameLogic.isPaused) {
-                          _gameLogic.holdPiece();
-                        }
-                      },
-                      child: HoldPieceDisplay(
-                        piece: _gameLogic.heldPiece,
-                        style: widget.settings.style,
-                        boxSize: sidebarW,
-                        isAvailable: _gameLogic.canHold,
-                      ),
+                      child: _gameLogic.nextPiece != null
+                          ? NextPieceDisplay(
+                              piece: _gameLogic.nextPiece!,
+                              style: widget.settings.style,
+                              boxSize: sidebarW,
+                            )
+                          : const SizedBox.shrink(),
                     ),
-                  if (_gameLogic.enableHold) const SizedBox(height: 8),
-                  _buildSidebarPieceBox(
-                    label: context.l10n.text('NEXT'),
-                    size: sidebarW,
-                    cs: cs,
-                    decorateBox: false,
-                    child: _gameLogic.nextPiece != null
-                        ? NextPieceDisplay(
-                            piece: _gameLogic.nextPiece!,
-                            style: widget.settings.style,
-                            boxSize: sidebarW,
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: sidebarGap),
+              SizedBox(width: sidebarGap),
 
-            // ── Your board ───────────────────────────────────────────────
-            SizedBox(
-              width: yourBoardW,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _YourScoreHeader(
-                    gameLogic: _gameLogic,
-                    formatter: _fmt,
-                    colorScheme: cs,
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    width: yourBoardW,
-                    height: yourBoardH,
-                    decoration: boardDecoration(widget.settings.style, cs),
-                    padding: boardContentPadding(widget.settings.style),
-                    child: GameBoard(
-                      board: _gameLogic.getBoardWithCurrentPiece(
-                        showGhost: widget.settings.showGhostTile,
-                      ),
-                      previewRows: GameConstants.previewRows,
-                      gameLogic: _gameLogic,
-                      style: widget.settings.style,
-                    ),
-                  ),
-                  AnimatedOpacity(
-                    opacity: _incomingGarbage > 0 ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: Container(
-                      margin: const EdgeInsets.only(top: 4),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.error.withAlpha(200),
-                        borderRadius: panelBorderRadius(widget.settings.style),
-                      ),
-                      child: Text(
-                        context.l10n.text('⚠ +{count} garbage', {
-                          'count': _incomingGarbage,
-                        }),
-                        style: TextStyle(
-                          color: cs.onError,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            if (widget.settings.showOpponentBoard) ...[
-              SizedBox(width: opponentGap),
-
-              // ── Opponent side ──────────────────────────────────────────
+              // ── Your board ───────────────────────────────────────────────
               SizedBox(
-                width: oppBoardW,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onLongPress: _hideOpponentBoard,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _OpponentScoreHeader(
-                        manager: widget.manager,
-                        formatter: _fmt,
-                        colorScheme: cs,
+                width: yourBoardW,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _YourScoreHeader(
+                      gameLogic: _gameLogic,
+                      formatter: _fmt,
+                      colorScheme: cs,
+                    ),
+                    const SizedBox(height: 4),
+                    Container(
+                      width: yourBoardW,
+                      height: yourBoardH,
+                      decoration: boardDecoration(widget.settings.style, cs),
+                      padding: boardContentPadding(widget.settings.style),
+                      child: GameBoard(
+                        board: _gameLogic.getBoardWithCurrentPiece(
+                          showGhost: widget.settings.showGhostTile,
+                        ),
+                        previewRows: GameConstants.previewRows,
+                        gameLogic: _gameLogic,
+                        style: widget.settings.style,
                       ),
-                      const SizedBox(height: 4),
-                      Container(
+                    ),
+                    AnimatedOpacity(
+                      opacity: _incomingGarbage > 0 ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 200),
+                      child: Container(
+                        margin: const EdgeInsets.only(top: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          border: Border.all(
-                            color: cs.outline.withAlpha(120),
-                            width:
-                                widget.settings.style == AppStyle.retro ? 2 : 1,
-                          ),
+                          color: cs.error.withAlpha(200),
                           borderRadius:
                               panelBorderRadius(widget.settings.style),
                         ),
-                        child: OpponentBoard(
-                          cells: widget.manager.opponentBoard,
-                          width: oppBoardW,
-                          height: oppBoardH,
-                          isGameOver: widget.manager.opponentIsGameOver,
+                        child: Text(
+                          context.l10n.text('⚠ +{count} garbage', {
+                            'count': _incomingGarbage,
+                          }),
+                          style: TextStyle(
+                            color: cs.onError,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
+
+              if (widget.settings.showOpponentBoard) ...[
+                SizedBox(width: opponentGap),
+
+                // ── Opponent side ──────────────────────────────────────────
+                SizedBox(
+                  width: oppBoardW,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onLongPress: _hideOpponentBoard,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _OpponentScoreHeader(
+                          manager: widget.manager,
+                          formatter: _fmt,
+                          colorScheme: cs,
+                        ),
+                        const SizedBox(height: 4),
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: cs.outline.withAlpha(120),
+                              width: widget.settings.style == AppStyle.retro
+                                  ? 2
+                                  : 1,
+                            ),
+                            borderRadius:
+                                panelBorderRadius(widget.settings.style),
+                          ),
+                          child: OpponentBoard(
+                            cells: widget.manager.opponentBoard,
+                            width: oppBoardW,
+                            height: oppBoardH,
+                            isGameOver: widget.manager.opponentIsGameOver,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

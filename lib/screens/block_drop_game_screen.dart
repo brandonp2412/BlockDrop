@@ -1259,24 +1259,27 @@ class _BlockDropGameScreenState extends State<BlockDropGameScreen>
           child: Stack(
             children: [
               Positioned.fill(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (widget.settings.enableHold) ...[
+                child: Directionality(
+                  textDirection: ui.TextDirection.ltr,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      if (widget.settings.enableHold) ...[
+                        SizedBox(
+                          width: sidebarW,
+                          child: Center(child: holdPanel),
+                        ),
+                        SizedBox(width: gap),
+                      ],
+                      board,
+                      SizedBox(width: gap),
                       SizedBox(
                         width: sidebarW,
-                        child: Center(child: holdPanel),
+                        child: Center(child: nextPanel),
                       ),
-                      SizedBox(width: gap),
                     ],
-                    board,
-                    SizedBox(width: gap),
-                    SizedBox(
-                      width: sidebarW,
-                      child: Center(child: nextPanel),
-                    ),
-                  ],
+                  ),
                 ),
               ),
               if (widget.settings.showOnScreenControls)

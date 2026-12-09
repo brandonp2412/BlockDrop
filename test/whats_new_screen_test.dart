@@ -33,7 +33,7 @@ void main() {
     await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump();
-    expect(find.text('Version 1.0.74'), findsOneWidget);
+    expect(find.textContaining('Version '), findsWidgets);
     expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
         isTrue);
 

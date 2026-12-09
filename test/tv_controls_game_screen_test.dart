@@ -2,7 +2,10 @@ import 'package:block_drop/screens/block_drop_game_screen.dart';
 import 'package:block_drop/settings/settings_provider.dart';
 import 'package:block_drop/widgets/game_board.dart';
 import 'package:block_drop/widgets/on_screen_game_controls.dart';
+import 'package:block_drop/widgets/hold_piece_display.dart';
+import 'package:block_drop/widgets/next_piece_display.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -83,5 +86,32 @@ void main() {
     await tester.pump();
     expect(find.byType(OnScreenGameControls), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('TV layout keeps hold left and next right in an RTL locale', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    final settings = SettingsProvider(isTelevision: () async => true);
+    await settings.load();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: BlockDropGameScreen(settings: settings),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+
+    final board = tester.getRect(find.byType(GameBoard));
+    final hold = tester.getCenter(find.byType(HoldPieceDisplay));
+    final next = tester.getCenter(find.byType(NextPieceDisplay));
+    expect(hold.dx, lessThan(board.left));
+    expect(next.dx, greaterThan(board.right));
   });
 }
