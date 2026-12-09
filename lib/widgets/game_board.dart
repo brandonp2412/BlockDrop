@@ -362,149 +362,154 @@ class _GameBoardState extends State<GameBoard> with TickerProviderStateMixin {
               offset: Offset(shakeX, shakeY),
               child: Transform.scale(
                 scale: 1 + pulse * comboStrength * 0.018,
-                child: GridView.builder(
-                  primary: false,
-                  padding: EdgeInsets.zero,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: cols,
-                    childAspectRatio: aspectRatio,
-                  ),
-                  itemCount: (widget.board.length - widget.previewRows) *
-                      widget.board[0].length,
-                  itemBuilder: (context, index) {
-                    int row =
-                        (index ~/ widget.board[0].length) + widget.previewRows;
-                    int col = index % widget.board[0].length;
+                // Columns stay left-to-right so swipes match the board in RTL locales.
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: GridView.builder(
+                    primary: false,
+                    padding: EdgeInsets.zero,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: cols,
+                      childAspectRatio: aspectRatio,
+                    ),
+                    itemCount: (widget.board.length - widget.previewRows) *
+                        widget.board[0].length,
+                    itemBuilder: (context, index) {
+                      int row = (index ~/ widget.board[0].length) +
+                          widget.previewRows;
+                      int col = index % widget.board[0].length;
 
-                    Color? cellColor = widget.board[row][col];
-                    bool isGhostPiece =
-                        cellColor == GameConstants.ghostPieceColor;
-                    bool isClearingLine =
-                        widget.gameLogic.isLineClearingAnimation(row);
+                      Color? cellColor = widget.board[row][col];
+                      bool isGhostPiece =
+                          cellColor == GameConstants.ghostPieceColor;
+                      bool isClearingLine =
+                          widget.gameLogic.isLineClearingAnimation(row);
 
-                    Map<String, dynamic>? trailBlock =
-                        widget.gameLogic.getTrailBlock(col, row);
+                      Map<String, dynamic>? trailBlock =
+                          widget.gameLogic.getTrailBlock(col, row);
 
-                    final displayColor = (cellColor != null && !isGhostPiece)
-                        ? GameConstants.adaptPieceColor(cellColor, brightness)
-                        : null;
+                      final displayColor = (cellColor != null && !isGhostPiece)
+                          ? GameConstants.adaptPieceColor(cellColor, brightness)
+                          : null;
 
-                    Widget cellWidget = _buildCell(
-                      displayColor: displayColor,
-                      isGhostPiece: isGhostPiece,
-                      emptyCellColor: emptyCellColor,
-                      cellBorderColor: cellBorderColor,
-                      ghostBorder: ghostBorder,
-                      cellW: cellW,
-                      cellH: cellH,
-                    );
+                      Widget cellWidget = _buildCell(
+                        displayColor: displayColor,
+                        isGhostPiece: isGhostPiece,
+                        emptyCellColor: emptyCellColor,
+                        cellBorderColor: cellBorderColor,
+                        ghostBorder: ghostBorder,
+                        cellW: cellW,
+                        cellH: cellH,
+                      );
 
-                    // ZOOP effect for clearing lines
-                    if (isClearingLine && cellColor != null) {
-                      double scale = _scaleAnimation.value;
-                      double opacity = _opacityAnimation.value;
-                      double glow = _glowAnimation.value;
+                      // ZOOP effect for clearing lines
+                      if (isClearingLine && cellColor != null) {
+                        double scale = _scaleAnimation.value;
+                        double opacity = _opacityAnimation.value;
+                        double glow = _glowAnimation.value;
 
-                      Color glowColor = Color.lerp(
-                        cellColor,
-                        Colors.white,
-                        glow * 0.7,
-                      )!;
+                        Color glowColor = Color.lerp(
+                          cellColor,
+                          Colors.white,
+                          glow * 0.7,
+                        )!;
 
-                      final borderRadius =
-                          switch (widget.style == AppStyle.bubbles) {
-                        true => BorderRadius.circular(cellW * 0.4),
-                        false => (widget.style == AppStyle.modern ||
-                                widget.style == AppStyle.neon)
-                            ? BorderRadius.circular(4)
-                            : BorderRadius.zero,
-                      };
+                        final borderRadius =
+                            switch (widget.style == AppStyle.bubbles) {
+                          true => BorderRadius.circular(cellW * 0.4),
+                          false => (widget.style == AppStyle.modern ||
+                                  widget.style == AppStyle.neon)
+                              ? BorderRadius.circular(4)
+                              : BorderRadius.zero,
+                        };
 
-                      return Transform.scale(
-                        scale: scale,
-                        child: Container(
+                        return Transform.scale(
+                          scale: scale,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: borderRadius,
+                              boxShadow: glow > 0
+                                  ? [
+                                      BoxShadow(
+                                        color: _colorWithAlpha(
+                                          glowColor,
+                                          glow * 0.6 * opacity,
+                                        ),
+                                        blurRadius: 8.0 * glow,
+                                        spreadRadius: 3.0 * glow,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: _colorWithAlpha(glowColor, opacity),
+                                borderRadius: borderRadius,
+                                border: Border.all(
+                                  color: _colorWithAlpha(
+                                    Colors.white,
+                                    glow * 0.8 * opacity,
+                                  ),
+                                  width: 0.5 + (glow * 1.5),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
+                      // Trail effect for hard drop
+                      if (trailBlock != null && cellColor == null) {
+                        Color trailColor = trailBlock['color'] as Color;
+                        double intensity = trailBlock['intensity'] as double;
+                        double animationProgress =
+                            1.0 - _trailOpacityAnimation.value;
+                        double finalOpacity =
+                            intensity * animationProgress * 0.4;
+
+                        final borderRadius =
+                            switch (widget.style == AppStyle.bubbles) {
+                          true => BorderRadius.circular(cellW * 0.4),
+                          false => (widget.style == AppStyle.modern ||
+                                  widget.style == AppStyle.neon)
+                              ? BorderRadius.circular(4)
+                              : BorderRadius.zero,
+                        };
+
+                        return Container(
                           decoration: BoxDecoration(
+                            color: _colorWithAlpha(
+                              trailColor,
+                              finalOpacity * 0.3,
+                            ),
                             borderRadius: borderRadius,
-                            boxShadow: glow > 0
+                            border: Border.all(
+                              color: _colorWithAlpha(
+                                trailColor,
+                                finalOpacity * 0.5,
+                              ),
+                              width: 0.5,
+                            ),
+                            boxShadow: finalOpacity > 0.1
                                 ? [
                                     BoxShadow(
                                       color: _colorWithAlpha(
-                                        glowColor,
-                                        glow * 0.6 * opacity,
+                                        trailColor,
+                                        finalOpacity * 0.2,
                                       ),
-                                      blurRadius: 8.0 * glow,
-                                      spreadRadius: 3.0 * glow,
+                                      blurRadius: 2.0 * finalOpacity,
+                                      spreadRadius: 0.5 * finalOpacity,
                                     ),
                                   ]
                                 : null,
                           ),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: _colorWithAlpha(glowColor, opacity),
-                              borderRadius: borderRadius,
-                              border: Border.all(
-                                color: _colorWithAlpha(
-                                  Colors.white,
-                                  glow * 0.8 * opacity,
-                                ),
-                                width: 0.5 + (glow * 1.5),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }
+                        );
+                      }
 
-                    // Trail effect for hard drop
-                    if (trailBlock != null && cellColor == null) {
-                      Color trailColor = trailBlock['color'] as Color;
-                      double intensity = trailBlock['intensity'] as double;
-                      double animationProgress =
-                          1.0 - _trailOpacityAnimation.value;
-                      double finalOpacity = intensity * animationProgress * 0.4;
-
-                      final borderRadius =
-                          switch (widget.style == AppStyle.bubbles) {
-                        true => BorderRadius.circular(cellW * 0.4),
-                        false => (widget.style == AppStyle.modern ||
-                                widget.style == AppStyle.neon)
-                            ? BorderRadius.circular(4)
-                            : BorderRadius.zero,
-                      };
-
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: _colorWithAlpha(
-                            trailColor,
-                            finalOpacity * 0.3,
-                          ),
-                          borderRadius: borderRadius,
-                          border: Border.all(
-                            color: _colorWithAlpha(
-                              trailColor,
-                              finalOpacity * 0.5,
-                            ),
-                            width: 0.5,
-                          ),
-                          boxShadow: finalOpacity > 0.1
-                              ? [
-                                  BoxShadow(
-                                    color: _colorWithAlpha(
-                                      trailColor,
-                                      finalOpacity * 0.2,
-                                    ),
-                                    blurRadius: 2.0 * finalOpacity,
-                                    spreadRadius: 0.5 * finalOpacity,
-                                  ),
-                                ]
-                              : null,
-                        ),
-                      );
-                    }
-
-                    return cellWidget;
-                  },
+                      return cellWidget;
+                    },
+                  ),
                 ),
               ),
             );

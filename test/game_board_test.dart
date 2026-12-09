@@ -4,6 +4,7 @@ import 'package:block_drop/game/game_logic.dart';
 import 'package:block_drop/settings/settings_provider.dart';
 import 'package:block_drop/widgets/game_board.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -242,6 +243,51 @@ void main() {
 
     expect(leftTaps, 0);
     expect(rightTaps, 1);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    gameLogic.dispose();
+  });
+
+  testWidgets('columns stay left-to-right under an RTL locale', (tester) async {
+    final gameLogic = GameLogic();
+    gameLogic.startGame();
+    final totalRows = GameConstants.boardHeight + GameConstants.previewRows;
+    for (var row = 0; row < totalRows; row++) {
+      for (var col = 0; col < GameConstants.boardWidth; col++) {
+        gameLogic.board[row][col] = null;
+      }
+    }
+    gameLogic.board[totalRows - 1][0] = Colors.red;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Center(
+          child: SizedBox(
+            width: 240,
+            height: 480,
+            child: GameBoard(
+              board: gameLogic.board,
+              previewRows: GameConstants.previewRows,
+              gameLogic: gameLogic,
+              style: AppStyle.retro,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final boardRect = tester.getRect(find.byType(GameBoard));
+    final redCell = tester.getRect(
+      find
+          .byWidgetPredicate(
+            (w) => w is Container && w.color == Colors.red,
+          )
+          .first,
+    );
+    expect(redCell.center.dx, lessThan(boardRect.center.dx));
 
     await tester.pumpWidget(const SizedBox.shrink());
     gameLogic.dispose();
