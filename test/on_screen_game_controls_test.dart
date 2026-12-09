@@ -1,5 +1,6 @@
 import 'package:block_drop/widgets/on_screen_game_controls.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -114,5 +115,40 @@ void main() {
     );
 
     expect(find.bySemanticsLabel('Hold piece'), findsNothing);
+  });
+
+  testWidgets('keeps the same layout and tap targets in an RTL locale', (
+    tester,
+  ) async {
+    final actions = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(
+          body: OnScreenGameControls(
+            onMoveLeft: () => actions.add('left'),
+            onMoveRight: () => actions.add('right'),
+            onSoftDrop: () {},
+            onRotateLeft: () {},
+            onRotateRight: () {},
+            onHardDrop: () {},
+            onHold: () => actions.add('hold'),
+          ),
+        ),
+      ),
+    );
+
+    final moveLeft =
+        tester.getCenter(find.byKey(const Key('move-left-control')));
+    final moveRight =
+        tester.getCenter(find.byKey(const Key('move-right-control')));
+    final hold = tester.getCenter(find.byKey(const Key('hold-control')));
+    expect(moveLeft.dx, lessThan(moveRight.dx));
+    expect(moveRight.dx, lessThan(hold.dx));
+
+    await tester.tap(find.byKey(const Key('hold-control')));
+    expect(actions, ['hold']);
   });
 }

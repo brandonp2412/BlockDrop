@@ -27,77 +27,81 @@ class OnScreenGameControls extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
       final s = _size(constraints.maxWidth);
-      return Semantics(
-        container: true,
-        label: context.l10n.text('Game controls'),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _Cluster(
-              size: s,
-              top: _Button(
-                key: const Key('hard-drop-control'),
-                icon: Icons.keyboard_double_arrow_down,
-                label: 'Hard drop',
-                action: onHardDrop,
+      // Controls keep the same physical layout in RTL locales, matching the board.
+      return Directionality(
+        textDirection: TextDirection.ltr,
+        child: Semantics(
+          container: true,
+          label: context.l10n.text('Game controls'),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _Cluster(
                 size: s,
+                top: _Button(
+                  key: const Key('hard-drop-control'),
+                  icon: Icons.keyboard_double_arrow_down,
+                  label: 'Hard drop',
+                  action: onHardDrop,
+                  size: s,
+                ),
+                left: _Button(
+                  key: const Key('move-left-control'),
+                  icon: Icons.chevron_left,
+                  label: 'Move left',
+                  action: onMoveLeft,
+                  size: s,
+                ),
+                right: _Button(
+                  key: const Key('move-right-control'),
+                  icon: Icons.chevron_right,
+                  label: 'Move right',
+                  action: onMoveRight,
+                  size: s,
+                ),
+                bottom: _Button(
+                  key: const Key('soft-drop-control'),
+                  icon: Icons.keyboard_arrow_down,
+                  label: 'Soft drop',
+                  action: onSoftDrop,
+                  size: s,
+                ),
               ),
-              left: _Button(
-                key: const Key('move-left-control'),
-                icon: Icons.chevron_left,
-                label: 'Move left',
-                action: onMoveLeft,
+              _Cluster(
                 size: s,
+                top: onHold == null
+                    ? null
+                    : _Button(
+                        key: const Key('hold-control'),
+                        icon: Icons.pan_tool_outlined,
+                        label: 'Hold piece',
+                        action: onHold!,
+                        size: s,
+                      ),
+                left: _Button(
+                  key: const Key('rotate-left-control'),
+                  icon: Icons.rotate_left,
+                  label: 'Rotate left',
+                  action: onRotateLeft,
+                  size: s,
+                ),
+                right: _Button(
+                  key: const Key('rotate-right-control'),
+                  icon: Icons.rotate_right,
+                  label: 'Rotate right',
+                  action: onRotateRight,
+                  size: s,
+                ),
+                bottom: _Button(
+                  key: const Key('soft-drop-right-control'),
+                  icon: Icons.keyboard_arrow_down,
+                  label: 'Soft drop',
+                  action: onSoftDrop,
+                  size: s,
+                ),
               ),
-              right: _Button(
-                key: const Key('move-right-control'),
-                icon: Icons.chevron_right,
-                label: 'Move right',
-                action: onMoveRight,
-                size: s,
-              ),
-              bottom: _Button(
-                key: const Key('soft-drop-control'),
-                icon: Icons.keyboard_arrow_down,
-                label: 'Soft drop',
-                action: onSoftDrop,
-                size: s,
-              ),
-            ),
-            _Cluster(
-              size: s,
-              top: onHold == null
-                  ? null
-                  : _Button(
-                      key: const Key('hold-control'),
-                      icon: Icons.pan_tool_outlined,
-                      label: 'Hold piece',
-                      action: onHold!,
-                      size: s,
-                    ),
-              left: _Button(
-                key: const Key('rotate-left-control'),
-                icon: Icons.rotate_left,
-                label: 'Rotate left',
-                action: onRotateLeft,
-                size: s,
-              ),
-              right: _Button(
-                key: const Key('rotate-right-control'),
-                icon: Icons.rotate_right,
-                label: 'Rotate right',
-                action: onRotateRight,
-                size: s,
-              ),
-              bottom: _Button(
-                key: const Key('soft-drop-right-control'),
-                icon: Icons.keyboard_arrow_down,
-                label: 'Soft drop',
-                action: onSoftDrop,
-                size: s,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     });

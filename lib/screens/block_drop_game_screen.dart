@@ -758,69 +758,72 @@ class _BlockDropGameScreenState extends State<BlockDropGameScreen>
                       ),
 
                       // Hold and Next pieces
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            if (widget.settings.enableHold)
-                              // Hold piece
-                              GestureDetector(
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      context.l10n.text('Hold:'),
-                                      style: TextStyle(
-                                        color: cs.onSurface,
-                                        fontSize: 16,
+                      Directionality(
+                        textDirection: ui.TextDirection.ltr,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              if (widget.settings.enableHold)
+                                // Hold piece
+                                GestureDetector(
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        context.l10n.text('Hold:'),
+                                        style: TextStyle(
+                                          color: cs.onSurface,
+                                          fontSize: 16,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    SizedBox(
-                                      width: previewBoxSize.width,
-                                      height: previewBoxSize.height,
-                                      child: HoldPieceDisplay(
-                                        piece: gameLogic.heldPiece,
-                                        style: widget.settings.style,
-                                        boxSize: previewBoxSize.width,
-                                        isAvailable: gameLogic.canHold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                onTap: () {
-                                  if (gameLogic.isGameRunning &&
-                                      !gameLogic.isGameOver &&
-                                      !gameLogic.isPaused) {
-                                    gameLogic.holdPiece();
-                                  }
-                                },
-                              ),
-                            // Next piece
-                            Column(
-                              children: [
-                                Text(
-                                  context.l10n.text('Next:'),
-                                  style: TextStyle(
-                                    color: cs.onSurface,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                SizedBox(
-                                  width: previewBoxSize.width,
-                                  height: previewBoxSize.height,
-                                  child: gameLogic.nextPiece != null
-                                      ? NextPieceDisplay(
-                                          piece: gameLogic.nextPiece!,
+                                      const SizedBox(height: 8),
+                                      SizedBox(
+                                        width: previewBoxSize.width,
+                                        height: previewBoxSize.height,
+                                        child: HoldPieceDisplay(
+                                          piece: gameLogic.heldPiece,
                                           style: widget.settings.style,
                                           boxSize: previewBoxSize.width,
-                                        )
-                                      : null,
+                                          isAvailable: gameLogic.canHold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  onTap: () {
+                                    if (gameLogic.isGameRunning &&
+                                        !gameLogic.isGameOver &&
+                                        !gameLogic.isPaused) {
+                                      gameLogic.holdPiece();
+                                    }
+                                  },
                                 ),
-                              ],
-                            ),
-                          ],
+                              // Next piece
+                              Column(
+                                children: [
+                                  Text(
+                                    context.l10n.text('Next:'),
+                                    style: TextStyle(
+                                      color: cs.onSurface,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  SizedBox(
+                                    width: previewBoxSize.width,
+                                    height: previewBoxSize.height,
+                                    child: gameLogic.nextPiece != null
+                                        ? NextPieceDisplay(
+                                            piece: gameLogic.nextPiece!,
+                                            style: widget.settings.style,
+                                            boxSize: previewBoxSize.width,
+                                          )
+                                        : null,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
 
