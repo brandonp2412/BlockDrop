@@ -1,0 +1,1 @@
+Fixed Arabic and other right-to-left languages: swiping now moves pieces the way you swipe, and the on-screen controls and hold/next panels keep their normal positions.
