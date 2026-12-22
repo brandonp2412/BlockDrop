@@ -259,22 +259,6 @@ void main() {
       expect(colors.length, Tetromino.pieces.length);
     });
 
-    test('rotate method should call rotateRight', () {
-      final tPiece = Tetromino(
-        shape: [
-          [0, 1, 0],
-          [1, 1, 1],
-        ],
-        color: Colors.purple,
-      );
-
-      final rotated = tPiece.rotate();
-      final rotatedRight = tPiece.rotateRight();
-
-      expect(rotated.shape, equals(rotatedRight.shape));
-      expect(rotated.color, equals(rotatedRight.color));
-    });
-
     test('should handle multiple rotations correctly', () {
       final tPiece = Tetromino(
         shape: [

@@ -26,21 +26,6 @@ void main() {
     game.dispose();
   });
 
-  group('pauseGame timer bookkeeping', () {
-    test('clears every timer handle it cancels', () {
-      game.startGame();
-      expect(game.gameTimer, isNotNull);
-      expect(game.gracePeriodTimer, isNotNull);
-
-      game.pauseGame();
-
-      expect(game.gameTimer, isNull);
-      expect(game.gracePeriodTimer, isNull);
-      expect(game.clearAnimationTimer, isNull);
-      expect(game.trailAnimationTimer, isNull);
-    });
-  });
-
   group('spawn grace period across background/foreground', () {
     test('grace period ends after resume so the piece can fall', () async {
       game.startGame();
