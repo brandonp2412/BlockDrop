@@ -1,7 +1,7 @@
 import 'package:block_drop/screens/settings_screen.dart';
 import 'package:block_drop/settings/controller_bindings.dart';
 import 'package:block_drop/settings/settings_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

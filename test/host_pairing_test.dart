@@ -2,7 +2,7 @@ import 'package:block_drop/multiplayer/direct_join_invite.dart';
 import 'package:block_drop/multiplayer/lan_network.dart';
 import 'package:block_drop/multiplayer/multiplayer_manager.dart';
 import 'package:block_drop/screens/multiplayer_host_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

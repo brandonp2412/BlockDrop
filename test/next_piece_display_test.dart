@@ -1,7 +1,7 @@
 import 'package:block_drop/models/tetromino.dart';
 import 'package:block_drop/settings/settings_provider.dart';
 import 'package:block_drop/widgets/next_piece_display.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

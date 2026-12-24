@@ -1,6 +1,6 @@
 import 'package:block_drop/main.dart' as app;
 import 'package:block_drop/settings/settings_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 

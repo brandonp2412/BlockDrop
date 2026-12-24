@@ -1,7 +1,7 @@
 import 'package:block_drop/l10n/app_localizations.dart';
 import 'package:block_drop/screens/whats_new_screen.dart';
 import 'package:block_drop/update_notice.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

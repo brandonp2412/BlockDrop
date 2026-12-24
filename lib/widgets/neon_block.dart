@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Draws a dark tile edged with a thin neon tube and a restrained halo.
 class NeonBlock extends StatelessWidget {

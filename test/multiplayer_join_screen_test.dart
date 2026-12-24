@@ -1,7 +1,7 @@
 import 'package:block_drop/multiplayer/multiplayer_manager.dart';
 import 'package:block_drop/screens/multiplayer_join_screen.dart';
 import 'package:block_drop/screens/multiplayer_qr_scanner_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> waitFor(WidgetTester tester, bool Function() predicate) async {

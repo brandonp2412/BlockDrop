@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../multiplayer/direct_join_invite.dart';
 import '../multiplayer/multiplayer_manager.dart';

@@ -4,7 +4,7 @@ import 'package:block_drop/screens/multiplayer_game_screen.dart';
 import 'package:block_drop/settings/settings_provider.dart';
 import 'package:block_drop/widgets/game_board.dart';
 import 'package:block_drop/widgets/opponent_board.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
