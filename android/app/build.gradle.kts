@@ -74,7 +74,7 @@ android.applicationVariants.configureEach {
     variant.outputs.forEach { output ->
         val abiVersionCode = abiCodes[output.filters.find { it.filterType == "ABI" }?.identifier]
         if (abiVersionCode != null) {
-            (output as com.android.build.gradle.internal.api.ApkVariantOutputImpl).versionCodeOverride = variant.versionCode * 10 + abiVersionCode
+            (output as com.android.build.gradle.internal.api.ApkVariantOutputImpl).versionCodeOverride = flutter.versionCode * 10 + abiVersionCode
         }
     }
 }
