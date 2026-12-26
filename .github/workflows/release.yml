@@ -26,10 +26,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: ruby/setup-ruby@a0102e0972be65f351c307e2d64b9314a57c8073 # v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
       - name: Require handwritten release notes
         id: cadence
         run: |
-          python3 scripts/release_notes.py "release-notes/$(scripts/next_version.sh).txt"
+          bundle exec fastlane notes version:"$(scripts/next_version.sh)"
           echo "should_release=true" >> "$GITHUB_OUTPUT"
 
   quality-checks:
@@ -323,12 +327,17 @@ jobs:
           sed -i "s/^version: .*/version: $NEW_VERSION+$NEW_BUILD_NUMBER/" pubspec.yaml
           sed -i "s/^  msix_version: .*/  msix_version: $NEW_VERSION.0/" pubspec.yaml
 
+      - uses: ruby/setup-ruby@a0102e0972be65f351c307e2d64b9314a57c8073 # v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
       - name: Prepare handwritten release notes
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
           BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: |
-          python3 scripts/release_notes.py "release-notes/$RELEASE_VERSION.txt" release-notes/current.txt "assets/changelogs/$RELEASE_VERSION.txt" "fastlane/metadata/android/en-US/changelogs/$BUILD_NUMBER.txt"
+          bundle exec fastlane notes version:"$RELEASE_VERSION" to:"release-notes/current.txt,assets/changelogs/$RELEASE_VERSION.txt,fastlane/metadata/android/en-US/changelogs/$BUILD_NUMBER.txt"
 
       - name: Verify new release version and build number
         run: python3 scripts/release_contract.py version --strict
@@ -785,34 +794,21 @@ jobs:
   publish-google-play:
     needs: [version-bump, create-release]
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
-    concurrency:
-      group: deploy-google-play
-      cancel-in-progress: false
     runs-on: ubuntu-latest
+    concurrency:
+      group: google-play
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.version-bump.outputs.commit_sha }}
           persist-credentials: false
 
-      - name: Download App Bundle from this release run
+      - name: Download the app bundle from this run
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: android-aab
           path: android-aab
-
-      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1
-        with:
-          ruby-version: "3.3"
-          bundler-cache: true
-
-      - name: Configure Google Play credentials
-        env:
-          GOOGLE_PLAY_JSON_KEY: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
-        run: |
-          test -n "$GOOGLE_PLAY_JSON_KEY"
-          umask 077
-          printf '%s' "$GOOGLE_PLAY_JSON_KEY" > "$RUNNER_TEMP/googlePlay.json"
 
       - name: Verify App Bundle upload certificate
         run: |
@@ -820,24 +816,16 @@ jobs:
             | sed -n 's/.*SHA256: //p' | tr -d ':')"
           test "$fingerprint" = "C5AFE55B3B7C50F43AAA1F14F8E38E922C0FFC814324B3A5009BC1C070E4284B"
 
-      - name: Publish Android App Bundle to Google Play
-        run: |
-          python3 scripts/release_notes.py release-notes/current.txt "$RUNNER_TEMP/release-notes/en-US/changelogs/default.txt"
-          bundle exec fastlane supply \
-            --metadata_path "$RUNNER_TEMP/release-notes" \
-            --aab android-aab/app-release.aab \
-            --track production \
-            --package_name com.presley.blockdrop \
-            --json_key "$RUNNER_TEMP/googlePlay.json" \
-            --release_status completed \
-            --skip_upload_metadata true \
-            --skip_upload_images true \
-            --skip_upload_screenshots true \
-            --skip_upload_changelogs false
+      - uses: ruby/setup-ruby@a0102e0972be65f351c307e2d64b9314a57c8073 # v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
 
-      - name: Remove Google Play credentials
-        if: always()
-        run: rm -f "$RUNNER_TEMP/googlePlay.json"
+      - name: Publish to Google Play
+        env:
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.GOOGLE_PLAY_JSON_KEY }}
+          VERSION: ${{ needs.version-bump.outputs.version }}
+        run: bundle exec fastlane release aab:android-aab/app-release.aab version:"$VERSION"
 
   virustotal:
     needs: [create-release, version-bump]

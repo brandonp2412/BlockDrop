@@ -5,9 +5,9 @@ import 'package:block_drop/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _playStoreLocales = <String, String>{
-  'th': 'th-TH',
+  'th': 'th',
   'tr': 'tr-TR',
-  'vi': 'vi-VN',
+  'vi': 'vi',
   'de': 'de-DE',
   'es': 'es-ES',
   'fr': 'fr-FR',
@@ -24,10 +24,10 @@ const _playStoreLocales = <String, String>{
   'zh-Hans': 'zh-CN',
   'zh-Hant': 'zh-TW',
   'ru': 'ru-RU',
-  'uk': 'uk-UA',
+  'uk': 'uk',
   'hi': 'hi-IN',
   'ar': 'ar',
-  'id': 'id-ID',
+  'id': 'id',
   'ms': 'ms-MY',
 };
 

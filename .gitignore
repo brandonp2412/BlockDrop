@@ -53,3 +53,4 @@ app.*.map.json
 # Local Cloudflare Worker state
 /.wrangler/
 /AGENTS.md
+fastlane/report.xml
