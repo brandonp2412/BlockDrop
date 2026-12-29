@@ -1,5 +1,6 @@
 import 'package:block_drop/constants/game_constants.dart';
 import 'package:block_drop/game/game_logic.dart';
+import 'package:block_drop/game/gameplay_settings.dart';
 import 'package:block_drop/models/tetromino.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,35 @@ void main() {
       expect(gameLogic.heldPiece, null);
       expect(gameLogic.canHold, true);
       expect(gameLogic.enableHold, true);
+    });
+
+    test('instant gravity (0 ms minimum) drops a new piece to the floor',
+        () async {
+      final logic = GameLogic(
+        gameplaySettings: const GameplaySettings(
+          initialDropSpeed: 200,
+          speedIncrement: 50,
+          minimumDropSpeed: 0,
+        ),
+      );
+      addTearDown(logic.dispose);
+      logic.startGame(practiceLevel: 10);
+
+      expect(logic.dropSpeed, 0, reason: 'level 10 reaches the 0 ms floor');
+
+      // Skip the spawn input grace so gravity can act immediately.
+      logic.isNewPieceGracePeriod = false;
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+
+      expect(
+        logic.canPlacePiece(
+          logic.currentX,
+          logic.currentY + 1,
+          logic.currentPiece!,
+        ),
+        isFalse,
+        reason: 'the piece should already be resting on the floor',
+      );
     });
 
     test('should initialize board with correct dimensions', () {

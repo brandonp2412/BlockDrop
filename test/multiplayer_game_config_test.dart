@@ -19,6 +19,7 @@ void main() {
           'rotation_mode': 'modern',
           'initial_drop_speed': 800,
           'speed_increment': 50,
+          'minimum_drop_speed': 100,
           'maximum_level': 20,
           'lines_per_level': 10,
           'soft_drop_enabled': true,
@@ -34,6 +35,7 @@ void main() {
         rotationMode: RotationMode.classic,
         initialDropSpeed: 1200,
         speedIncrement: 20,
+        minimumDropSpeed: 0,
         maximumLevel: GameplaySettings.unlimitedLevels,
         linesPerLevel: 6,
         softDropEnabled: false,
@@ -52,6 +54,7 @@ void main() {
       expect(received.gameplaySettings.rotationMode, RotationMode.classic);
       expect(received.gameplaySettings.initialDropSpeed, 1200);
       expect(received.gameplaySettings.speedIncrement, 20);
+      expect(received.gameplaySettings.minimumDropSpeed, 0);
       expect(received.gameplaySettings.maximumLevel, 0);
       expect(received.gameplaySettings.linesPerLevel, 6);
       expect(received.gameplaySettings.softDropEnabled, false);

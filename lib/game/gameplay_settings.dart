@@ -45,6 +45,11 @@ class GameplaySettings {
   /// Milliseconds removed from the automatic drop delay at each new level.
   final int speedIncrement;
 
+  /// Lowest automatic drop delay in milliseconds, used as the floor once the
+  /// per-level speed-up reaches it. Zero enables instant gravity (20G): pieces
+  /// drop to the bottom the moment they appear.
+  final int minimumDropSpeed;
+
   /// Highest attainable level, or [unlimitedLevels] for no cap.
   final int maximumLevel;
 
@@ -70,6 +75,7 @@ class GameplaySettings {
     this.rotationMode = RotationMode.modern,
     this.initialDropSpeed = GameConstants.initialDropSpeed,
     this.speedIncrement = GameConstants.speedIncrement,
+    this.minimumDropSpeed = GameConstants.minDropSpeed,
     this.maximumLevel = 20,
     this.linesPerLevel = GameConstants.linesPerLevel,
     this.softDropEnabled = true,
@@ -89,9 +95,14 @@ class GameplaySettings {
   /// Returns the automatic drop delay for [level].
   int dropSpeedForLevel(int level) =>
       (initialDropSpeed - (level - 1) * speedIncrement).clamp(
-        GameConstants.minDropSpeed,
+        effectiveMinimumDropSpeed,
         initialDropSpeed,
       );
+
+  /// The minimum drop delay, never exceeding [initialDropSpeed] so it stays a
+  /// valid lower clamp bound even with mismatched custom values.
+  int get effectiveMinimumDropSpeed =>
+      minimumDropSpeed.clamp(0, initialDropSpeed);
 
   /// Creates rules from persisted or network values, safely clamping bad input.
   factory GameplaySettings.fromMap(Map<String, Object?> values) {
@@ -113,6 +124,12 @@ class GameplaySettings {
       rotationMode: RotationMode.fromWireName(values['rotation_mode']),
       initialDropSpeed: integer('initial_drop_speed', 800, 200, 2000),
       speedIncrement: integer('speed_increment', 50, 0, 200),
+      minimumDropSpeed: integer(
+        'minimum_drop_speed',
+        GameConstants.minDropSpeed,
+        0,
+        2000,
+      ),
       maximumLevel: integer('maximum_level', 20, 0, 100),
       linesPerLevel: integer('lines_per_level', 10, 1, 50),
       softDropEnabled: boolean('soft_drop_enabled', true),
@@ -129,6 +146,7 @@ class GameplaySettings {
         'rotation_mode': rotationMode.name,
         'initial_drop_speed': initialDropSpeed,
         'speed_increment': speedIncrement,
+        'minimum_drop_speed': minimumDropSpeed,
         'maximum_level': maximumLevel,
         'lines_per_level': linesPerLevel,
         'soft_drop_enabled': softDropEnabled,
@@ -142,6 +160,7 @@ class GameplaySettings {
     RotationMode? rotationMode,
     int? initialDropSpeed,
     int? speedIncrement,
+    int? minimumDropSpeed,
     int? maximumLevel,
     int? linesPerLevel,
     bool? softDropEnabled,
@@ -153,6 +172,7 @@ class GameplaySettings {
         rotationMode: rotationMode ?? this.rotationMode,
         initialDropSpeed: initialDropSpeed ?? this.initialDropSpeed,
         speedIncrement: speedIncrement ?? this.speedIncrement,
+        minimumDropSpeed: minimumDropSpeed ?? this.minimumDropSpeed,
         maximumLevel: maximumLevel ?? this.maximumLevel,
         linesPerLevel: linesPerLevel ?? this.linesPerLevel,
         softDropEnabled: softDropEnabled ?? this.softDropEnabled,

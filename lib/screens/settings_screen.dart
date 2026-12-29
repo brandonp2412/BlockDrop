@@ -324,6 +324,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       'Rotation Mode',
       'Starting Speed',
       'Speed per Level',
+      'Minimum Speed',
       'Maximum Level',
       'Lines per Level',
       'Enable Soft Drop',
@@ -776,6 +777,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         suffix: ' ms',
                         update: (value) => widget.settings.gameplay.copyWith(
                           speedIncrement: value,
+                        ),
+                      ),
+                    ),
+                  if (_matchesSearch('Minimum Speed', section: 'Gameplay'))
+                    _GameplayValueTile(
+                      label: 'Minimum Speed',
+                      value: widget.settings.gameplay.minimumDropSpeed == 0
+                          ? context.l10n.text('Instant')
+                          : '${widget.settings.gameplay.minimumDropSpeed} ms',
+                      colorScheme: colorScheme,
+                      style: widget.settings.style,
+                      onTap: () => _pickGameplayNumber(
+                        title: 'Minimum Speed',
+                        help: 'Fastest the drop delay can get as levels rise. '
+                            'Choose 0 for instant drops (pieces fall to the '
+                            'bottom the moment they appear).',
+                        value: widget.settings.gameplay.minimumDropSpeed,
+                        min: 0,
+                        max: 500,
+                        divisions: 50,
+                        suffix: ' ms',
+                        zeroLabel: 'Instant',
+                        update: (value) => widget.settings.gameplay.copyWith(
+                          minimumDropSpeed: value,
                         ),
                       ),
                     ),

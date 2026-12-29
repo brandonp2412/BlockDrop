@@ -34,6 +34,50 @@ void main() {
       expect(rules.dropSpeedForLevel(99), 100);
     });
 
+    test('minimum drop speed floors the speed-up and enables instant gravity',
+        () {
+      const capped = GameplaySettings(
+        initialDropSpeed: 500,
+        speedIncrement: 100,
+        minimumDropSpeed: 200,
+      );
+      expect(capped.dropSpeedForLevel(1), 500);
+      expect(capped.dropSpeedForLevel(99), 200);
+
+      const instant = GameplaySettings(
+        initialDropSpeed: 300,
+        speedIncrement: 100,
+        minimumDropSpeed: 0,
+      );
+      expect(instant.dropSpeedForLevel(99), 0);
+
+      // A minimum above the starting speed can never exceed it.
+      expect(
+        const GameplaySettings(initialDropSpeed: 400, minimumDropSpeed: 900)
+            .effectiveMinimumDropSpeed,
+        400,
+      );
+    });
+
+    test('minimum drop speed round trips and clamps malformed input', () {
+      const rules = GameplaySettings(minimumDropSpeed: 0);
+      expect(GameplaySettings.fromMap(rules.toMap()).minimumDropSpeed, 0);
+      expect(
+        GameplaySettings.fromMap({'minimum_drop_speed': -50}).minimumDropSpeed,
+        0,
+      );
+      expect(
+        GameplaySettings.fromMap({'minimum_drop_speed': 99999})
+            .minimumDropSpeed,
+        2000,
+      );
+      expect(
+        GameplaySettings.fromMap({'minimum_drop_speed': 'fast'})
+            .minimumDropSpeed,
+        GameplaySettings.defaults.minimumDropSpeed,
+      );
+    });
+
     test('allows effectively unlimited progression', () {
       const rules = GameplaySettings(
         maximumLevel: GameplaySettings.unlimitedLevels,

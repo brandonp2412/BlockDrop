@@ -216,7 +216,7 @@ class GameLogic extends ChangeNotifier {
       lineClearStreak =
           _snapshotInt(snapshot, 'line_clear_streak').clamp(0, 1 << 20);
       dropSpeed = _snapshotInt(snapshot, 'drop_speed').clamp(
-        GameConstants.minDropSpeed,
+        gameplaySettings.effectiveMinimumDropSpeed,
         10000,
       );
       canHold =
@@ -276,10 +276,7 @@ class GameLogic extends ChangeNotifier {
     linesCleared = 0;
     lineClearStreak = 0;
     dropSpeed = practiceLevel != null
-        ? max(
-            GameConstants.minDropSpeed,
-            gameplaySettings.dropSpeedForLevel(practiceLevel),
-          )
+        ? gameplaySettings.dropSpeedForLevel(practiceLevel)
         : gameplaySettings.initialDropSpeed;
     heldPiece = null;
     canHold = true;
@@ -298,11 +295,41 @@ class GameLogic extends ChangeNotifier {
   }
 
   void startGameTimer() {
+    if (dropSpeed <= 0) {
+      // Instant gravity (20G): snap each piece to the bottom on every frame so
+      // there is no visible fall before the lock delay lets the player slide it.
+      gameTimer = Timer.periodic(_instantGravityTick, (timer) {
+        if (isGameRunning && !isGameOver && !isPaused) _applyInstantGravity();
+      });
+      return;
+    }
     gameTimer = Timer.periodic(Duration(milliseconds: dropSpeed), (timer) {
       if (isGameRunning && !isGameOver && !isPaused) {
         movePieceDown();
       }
     });
+  }
+
+  /// Frame cadence used while instant gravity is active, so the piece keeps
+  /// snapping down after horizontal moves without pinning the event loop.
+  static const Duration _instantGravityTick = Duration(milliseconds: 16);
+
+  /// Drops the current piece straight to the bottom, then arms the lock delay.
+  void _applyInstantGravity() {
+    if (isAnimatingClear || isNewPieceGracePeriod) return;
+    final piece = currentPiece;
+    if (piece == null) return;
+
+    var moved = false;
+    while (canPlacePiece(currentX, currentY + 1, piece)) {
+      currentY++;
+      moved = true;
+    }
+    if (moved) {
+      _lastMoveWasRotation = false;
+      notifyListeners();
+    }
+    _updateLockDelayAfterAction(resetWhenGrounded: false);
   }
 
   void pauseGame() {
@@ -535,10 +562,7 @@ class GameLogic extends ChangeNotifier {
       final int oldLevel = level;
       level = gameplaySettings.levelForLines(linesCleared);
       if (level > oldLevel) audioService?.playLevelUp();
-      dropSpeed = max(
-        GameConstants.minDropSpeed,
-        gameplaySettings.dropSpeedForLevel(level),
-      );
+      dropSpeed = gameplaySettings.dropSpeedForLevel(level);
     }
 
     clearingLines.clear();
