@@ -215,10 +215,7 @@ class GameLogic extends ChangeNotifier {
       linesCleared = _snapshotInt(snapshot, 'lines_cleared').clamp(0, 1 << 31);
       lineClearStreak =
           _snapshotInt(snapshot, 'line_clear_streak').clamp(0, 1 << 20);
-      dropSpeed = _snapshotInt(snapshot, 'drop_speed').clamp(
-        GameConstants.minDropSpeed,
-        10000,
-      );
+      dropSpeed = _snapshotInt(snapshot, 'drop_speed').clamp(0, 10000);
       canHold =
           snapshot['can_hold'] is bool ? snapshot['can_hold']! as bool : true;
 
@@ -276,10 +273,7 @@ class GameLogic extends ChangeNotifier {
     linesCleared = 0;
     lineClearStreak = 0;
     dropSpeed = practiceLevel != null
-        ? max(
-            GameConstants.minDropSpeed,
-            gameplaySettings.dropSpeedForLevel(practiceLevel),
-          )
+        ? gameplaySettings.dropSpeedForLevel(practiceLevel)
         : gameplaySettings.initialDropSpeed;
     heldPiece = null;
     canHold = true;
@@ -298,11 +292,43 @@ class GameLogic extends ChangeNotifier {
   }
 
   void startGameTimer() {
+    if (dropSpeed < _instantGravityTick.inMilliseconds) {
+      // Drop intervals faster than one frame are indistinguishable from
+      // snapping and would storm the timer queue, so run them as instant
+      // gravity (20G) instead of a sub-frame periodic timer. The lock delay
+      // still gives the player time to slide the piece into place.
+      gameTimer = Timer.periodic(_instantGravityTick, (timer) {
+        if (isGameRunning && !isGameOver && !isPaused) _applyInstantGravity();
+      });
+      return;
+    }
     gameTimer = Timer.periodic(Duration(milliseconds: dropSpeed), (timer) {
       if (isGameRunning && !isGameOver && !isPaused) {
         movePieceDown();
       }
     });
+  }
+
+  /// Frame cadence used while instant gravity is active, so the piece keeps
+  /// snapping down after horizontal moves without pinning the event loop.
+  static const Duration _instantGravityTick = Duration(milliseconds: 16);
+
+  /// Drops the current piece straight to the bottom, then arms the lock delay.
+  void _applyInstantGravity() {
+    if (isAnimatingClear || isNewPieceGracePeriod) return;
+    final piece = currentPiece;
+    if (piece == null) return;
+
+    var moved = false;
+    while (canPlacePiece(currentX, currentY + 1, piece)) {
+      currentY++;
+      moved = true;
+    }
+    if (moved) {
+      _lastMoveWasRotation = false;
+      notifyListeners();
+    }
+    _updateLockDelayAfterAction(resetWhenGrounded: false);
   }
 
   void pauseGame() {
@@ -535,10 +561,7 @@ class GameLogic extends ChangeNotifier {
       final int oldLevel = level;
       level = gameplaySettings.levelForLines(linesCleared);
       if (level > oldLevel) audioService?.playLevelUp();
-      dropSpeed = max(
-        GameConstants.minDropSpeed,
-        gameplaySettings.dropSpeedForLevel(level),
-      );
+      dropSpeed = gameplaySettings.dropSpeedForLevel(level);
     }
 
     clearingLines.clear();

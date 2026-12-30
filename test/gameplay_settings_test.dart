@@ -31,7 +31,9 @@ void main() {
       expect(rules.levelForLines(40), 3);
       expect(rules.dropSpeedForLevel(1), 1000);
       expect(rules.dropSpeedForLevel(3), 800);
-      expect(rules.dropSpeedForLevel(99), 100);
+      expect(rules.dropSpeedForLevel(10), 100);
+      expect(rules.dropSpeedForLevel(11), 0);
+      expect(rules.dropSpeedForLevel(99), 0);
     });
 
     test('allows effectively unlimited progression', () {

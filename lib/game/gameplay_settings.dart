@@ -86,10 +86,13 @@ class GameplaySettings {
         : uncappedLevel.clamp(1, maximumLevel);
   }
 
-  /// Returns the automatic drop delay for [level].
+  /// Returns the automatic drop delay in milliseconds for [level].
+  ///
+  /// The delay keeps shrinking every level with no easy floor, bottoming out
+  /// at instant gravity (0), where pieces snap to the stack instead of fall.
   int dropSpeedForLevel(int level) =>
       (initialDropSpeed - (level - 1) * speedIncrement).clamp(
-        GameConstants.minDropSpeed,
+        0,
         initialDropSpeed,
       );
 

@@ -1,5 +1,6 @@
 import 'package:block_drop/constants/game_constants.dart';
 import 'package:block_drop/game/game_logic.dart';
+import 'package:block_drop/game/gameplay_settings.dart';
 import 'package:block_drop/models/tetromino.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -868,6 +869,48 @@ void main() {
       if (ghostY != gameLogic.currentY) {
         expect(ghostPieceFound, true);
       }
+    });
+
+    test('instant gravity snaps the piece to the stack and arms lock delay',
+        () async {
+      final logic = GameLogic(
+        gameplaySettings: const GameplaySettings(
+          initialDropSpeed: 200,
+          speedIncrement: 200,
+        ),
+      )..startGame(practiceLevel: 2);
+
+      expect(logic.dropSpeed, 0);
+      logic.isNewPieceGracePeriod = false;
+      final spawnY = logic.currentY;
+
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+
+      expect(logic.currentY, greaterThan(spawnY));
+      expect(logic.currentY, logic.calculateGhostPieceY());
+      expect(logic.isLockDelayActive, isTrue);
+      expect(logic.currentPiece, isNotNull);
+      logic.dispose();
+    });
+
+    test('sub-frame drop speeds snap instead of running a tiny timer',
+        () async {
+      final logic = GameLogic(
+        gameplaySettings: const GameplaySettings(
+          initialDropSpeed: 215,
+          speedIncrement: 200,
+        ),
+      )..startGame(practiceLevel: 2);
+
+      expect(logic.dropSpeed, 15);
+      logic.isNewPieceGracePeriod = false;
+
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+
+      // A row-by-row 15 ms fall would still be mid-board after 150 ms and
+      // would not have armed the lock delay yet.
+      expect(logic.isLockDelayActive, isTrue);
+      logic.dispose();
     });
   });
 }
