@@ -762,18 +762,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   if (_matchesSearch('Speed per Level', section: 'Gameplay'))
                     _GameplayValueTile(
                       label: 'Speed per Level',
-                      value: '${widget.settings.gameplay.speedIncrement} ms',
+                      value: '${widget.settings.gameplay.speedIncrement}',
                       colorScheme: colorScheme,
                       style: widget.settings.style,
                       onTap: () => _pickGameplayNumber(
                         title: 'Speed per Level',
-                        help:
-                            'Milliseconds removed from the drop delay each level.',
+                        help: 'How sharply gravity accelerates each level. 50 '
+                            'matches the Tetris Worlds guideline curve; 0 holds '
+                            'the starting speed.',
                         value: widget.settings.gameplay.speedIncrement,
                         min: 0,
                         max: 200,
                         divisions: 20,
-                        suffix: ' ms',
+                        suffix: '',
                         update: (value) => widget.settings.gameplay.copyWith(
                           speedIncrement: value,
                         ),

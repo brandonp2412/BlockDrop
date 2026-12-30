@@ -30,10 +30,19 @@ void main() {
       expect(rules.levelForLines(4), 2);
       expect(rules.levelForLines(40), 3);
       expect(rules.dropSpeedForLevel(1), 1000);
-      expect(rules.dropSpeedForLevel(3), 800);
-      expect(rules.dropSpeedForLevel(10), 100);
-      expect(rules.dropSpeedForLevel(11), 0);
+      expect(rules.dropSpeedForLevel(3), 382);
+      expect(rules.dropSpeedForLevel(10), 4);
       expect(rules.dropSpeedForLevel(99), 0);
+    });
+
+    test('default pace follows the guideline curve and holds flat at zero', () {
+      const rules = GameplaySettings();
+
+      expect(rules.dropSpeedForLevel(1), 800);
+      expect(rules.dropSpeedForLevel(2), 634);
+      expect(rules.dropSpeedForLevel(15), lessThan(16));
+      expect(rules.dropSpeedForLevel(20), 0);
+      expect(rules.copyWith(speedIncrement: 0).dropSpeedForLevel(50), 800);
     });
 
     test('allows effectively unlimited progression', () {

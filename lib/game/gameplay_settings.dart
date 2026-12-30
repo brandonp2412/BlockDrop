@@ -1,3 +1,5 @@
+import 'dart:math' show pow;
+
 import '../constants/game_constants.dart';
 
 /// Selects modern SRS or Classic rotation geometry.
@@ -88,13 +90,21 @@ class GameplaySettings {
 
   /// Returns the automatic drop delay in milliseconds for [level].
   ///
-  /// The delay keeps shrinking every level with no easy floor, bottoming out
-  /// at instant gravity (0), where pieces snap to the stack instead of fall.
-  int dropSpeedForLevel(int level) =>
-      (initialDropSpeed - (level - 1) * speedIncrement).clamp(
-        0,
-        initialDropSpeed,
-      );
+  /// The shape follows the Tetris Worlds guideline gravity curve rescaled so
+  /// level one equals [initialDropSpeed]; past the curve's reach it floors at
+  /// instant gravity (0), where pieces snap to the stack instead of fall.
+  int dropSpeedForLevel(int level) {
+    // Guideline seconds-per-row shape: (0.8 - (level-1)*0.007)^(level-1).
+    // Source: https://harddrop.com/wiki/Tetris_Worlds#Gravity
+    final double base = 0.8 - 0.007 * (level - 1);
+    if (base <= 0) return 0;
+
+    // speedIncrement 50 reproduces the guideline curve exactly; 0 holds the
+    // level-one speed and higher values steepen the escalation exponent.
+    final double steepness = speedIncrement / 50;
+    final num scaled = initialDropSpeed * pow(base, (level - 1) * steepness);
+    return scaled.round().clamp(0, initialDropSpeed);
+  }
 
   /// Creates rules from persisted or network values, safely clamping bad input.
   factory GameplaySettings.fromMap(Map<String, Object?> values) {

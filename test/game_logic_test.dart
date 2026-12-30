@@ -873,12 +873,7 @@ void main() {
 
     test('instant gravity snaps the piece to the stack and arms lock delay',
         () async {
-      final logic = GameLogic(
-        gameplaySettings: const GameplaySettings(
-          initialDropSpeed: 200,
-          speedIncrement: 200,
-        ),
-      )..startGame(practiceLevel: 2);
+      final logic = GameLogic()..startGame(practiceLevel: 20);
 
       expect(logic.dropSpeed, 0);
       logic.isNewPieceGracePeriod = false;
@@ -900,9 +895,10 @@ void main() {
           initialDropSpeed: 215,
           speedIncrement: 200,
         ),
-      )..startGame(practiceLevel: 2);
+      )..startGame(practiceLevel: 4);
 
-      expect(logic.dropSpeed, 15);
+      expect(logic.dropSpeed, greaterThan(0));
+      expect(logic.dropSpeed, lessThan(16));
       logic.isNewPieceGracePeriod = false;
 
       await Future<void>.delayed(const Duration(milliseconds: 150));
