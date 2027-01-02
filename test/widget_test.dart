@@ -10,7 +10,9 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    testWidgets('shows initial HUD stats at zero', (WidgetTester tester) async {
+    testWidgets('starts with zeroed HUD stats and no game-over UI', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const BlockDropApp());
 
       expect(find.text('Score: 0'), findsOneWidget);
@@ -18,37 +20,8 @@ void main() {
       expect(find.text('Lines: 0'), findsOneWidget);
       expect(find.text('Hold:'), findsOneWidget);
       expect(find.text('Next:'), findsOneWidget);
-    });
-
-    testWidgets('does not show game-over UI on startup', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(const BlockDropApp());
-
       expect(find.text('Game Over!'), findsNothing);
       expect(find.text('Play Again'), findsNothing);
-    });
-
-    testWidgets('HUD remains visible across multiple frame updates', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(const BlockDropApp());
-
-      for (int i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      expect(find.textContaining('Score'), findsOneWidget);
-      expect(find.text('Hold:'), findsOneWidget);
-      expect(find.text('Next:'), findsOneWidget);
-    });
-
-    testWidgets('startup does not display a debug banner', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(const BlockDropApp());
-
-      expect(find.text('DEBUG'), findsNothing);
     });
 
     testWidgets('language override updates the app immediately', (

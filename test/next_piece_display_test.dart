@@ -63,10 +63,12 @@ void main() {
     );
     expect(tester.getSize(find.byType(GridView)), const Size(78, 19.5));
   });
-  for (final style in AppStyle.values) {
-    for (final dimension in [58.0, 80.0, 120.0]) {
-      testWidgets('centers odd-width pieces in $dimension boxes with $style',
-          (tester) async {
+  testWidgets('centers odd-width pieces in every box size and style', (
+    tester,
+  ) async {
+    for (final style in AppStyle.values) {
+      for (final dimension in [58.0, 80.0, 120.0]) {
+        final reason = '$dimension box with $style';
         await tester.pumpWidget(MaterialApp(
           home: Center(
             child: NextPieceDisplay(
@@ -85,11 +87,14 @@ void main() {
           ),
         ));
         final border = find.byKey(const ValueKey('next-piece-border'));
-        expect(tester.getSize(border), Size.square(dimension));
+        expect(tester.getSize(border), Size.square(dimension), reason: reason);
         expect(
-            tester.getCenter(find.byType(GridView)), tester.getCenter(border));
-        expect(tester.takeException(), isNull);
-      });
+          tester.getCenter(find.byType(GridView)),
+          tester.getCenter(border),
+          reason: reason,
+        );
+        expect(tester.takeException(), isNull, reason: reason);
+      }
     }
-  }
+  });
 }

@@ -17,7 +17,7 @@ void main() {
       gameLogic.dispose();
     });
 
-    test('should initialize with correct default values', () {
+    test('initializes empty with defaults and starts a fresh game', () {
       expect(gameLogic.isGameRunning, false);
       expect(gameLogic.isGameOver, false);
       expect(gameLogic.score, 0);
@@ -29,9 +29,7 @@ void main() {
       expect(gameLogic.heldPiece, null);
       expect(gameLogic.canHold, true);
       expect(gameLogic.enableHold, true);
-    });
 
-    test('should initialize board with correct dimensions', () {
       expect(
         gameLogic.board.length,
         GameConstants.boardHeight + GameConstants.previewRows,
@@ -44,9 +42,7 @@ void main() {
           expect(gameLogic.board[row][col], null);
         }
       }
-    });
 
-    test('should start game correctly', () {
       gameLogic.startGame();
 
       expect(gameLogic.isGameRunning, true);
@@ -711,7 +707,7 @@ void main() {
       expect(gameLogic.isGameRunning, false);
     });
 
-    test('should pause and resume game correctly', () {
+    test('pauses idempotently and resumes the game', () {
       gameLogic.startGame();
       expect(gameLogic.isPaused, false);
       expect(gameLogic.isGameRunning, true);
@@ -721,16 +717,13 @@ void main() {
       expect(gameLogic.isGameRunning, true); // still running, just paused
       expect(gameLogic.isGameOver, false);
 
+      gameLogic.pauseGame(); // second call should be a no-op
+      expect(gameLogic.isPaused, true);
+      expect(gameLogic.isGameRunning, true);
+
       gameLogic.resumeGame();
       expect(gameLogic.isPaused, false);
       expect(gameLogic.isGameRunning, true);
-    });
-
-    test('pauseGame should be idempotent', () {
-      gameLogic.startGame();
-      gameLogic.pauseGame();
-      gameLogic.pauseGame(); // second call should be a no-op
-      expect(gameLogic.isPaused, true);
     });
 
     test('should receive garbage rows from opponent', () {
@@ -814,7 +807,7 @@ void main() {
       expect(gameLogic.board.length, totalRows);
     });
 
-    test('should export board snapshot with correct dimensions', () {
+    test('exports the visible board snapshot with the current piece', () {
       gameLogic.startGame();
 
       final snapshot = gameLogic.exportBoardSnapshot();
@@ -826,13 +819,6 @@ void main() {
       );
       // All values must be valid palette indices
       expect(snapshot.every((cell) => cell >= 0 && cell <= 8), true);
-    });
-
-    test('exportBoardSnapshot should include the current piece', () {
-      gameLogic.startGame();
-
-      final snapshot = gameLogic.exportBoardSnapshot();
-
       // Current piece should appear somewhere in the snapshot as a non-zero index
       expect(snapshot.any((cell) => cell > 0), true);
     });

@@ -11,19 +11,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('Widget Integration Tests', () {
-    testWidgets('all HUD labels are visible on startup', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(const BlockDropApp());
-      await tester.pump();
-
-      expect(find.textContaining('Score'), findsOneWidget);
-      expect(find.textContaining('Level'), findsOneWidget);
-      expect(find.textContaining('Lines'), findsOneWidget);
-      expect(find.text('Hold:'), findsOneWidget);
-      expect(find.text('Next:'), findsOneWidget);
-    });
-
     testWidgets('settings screen opens with expected options', (
       WidgetTester tester,
     ) async {

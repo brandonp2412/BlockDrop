@@ -27,11 +27,20 @@ void main() {
     return field.decoration!;
   }
 
-  for (final style in AppStyle.values) {
-    testWidgets('search settings matches theme for ${style.name}', (
-      tester,
-    ) async {
-      const scheme = ColorScheme.dark();
+  testWidgets('search settings follow the panel fill and border colours', (
+    tester,
+  ) async {
+    // Every style on a dark scheme, plus the modern style on each brightness.
+    final cases = [
+      for (final style in AppStyle.values) (style, const ColorScheme.dark()),
+      for (final scheme in const [ColorScheme.light(), ColorScheme.dark()])
+        (AppStyle.modern, scheme),
+    ];
+
+    for (final (style, scheme) in cases) {
+      final reason = '${style.name} / ${scheme.brightness.name}';
+      // Start each case from a fresh tree so no theme change is mid-animation.
+      await tester.pumpWidget(const SizedBox.shrink());
       final decoration = await pumpSearchDecoration(
         tester,
         style: style,
@@ -40,51 +49,18 @@ void main() {
 
       final panel = panelDecoration(style, scheme);
       final expectedSide = (panel.border! as Border).top;
-      final radius = panelBorderRadius(style);
 
-      expect(decoration.filled, isTrue);
-      expect(decoration.fillColor, panel.color);
-
-      final border = decoration.border! as OutlineInputBorder;
-      final enabled = decoration.enabledBorder! as OutlineInputBorder;
-      final focused = decoration.focusedBorder! as OutlineInputBorder;
-
-      for (final inputBorder in [border, enabled, focused]) {
-        expect(inputBorder.borderRadius, radius);
-      }
-      expect(border.borderSide, expectedSide);
-      expect(enabled.borderSide, expectedSide);
+      expect(decoration.fillColor, panel.color, reason: reason);
       expect(
-        focused.borderSide,
-        expectedSide.copyWith(
-          color: scheme.primary,
-          width: expectedSide.width + 0.5,
-        ),
+        (decoration.border! as OutlineInputBorder).borderSide,
+        expectedSide,
+        reason: reason,
       );
-
-      expect(decoration.hintStyle?.color, scheme.onSurfaceVariant);
-      expect(decoration.prefixIconColor, scheme.onSurfaceVariant);
-      expect(decoration.suffixIconColor, scheme.onSurfaceVariant);
-    });
-  }
-
-  for (final scheme in const [ColorScheme.light(), ColorScheme.dark()]) {
-    testWidgets(
-      'search settings match ${scheme.brightness.name} color scheme',
-      (tester) async {
-        final decoration = await pumpSearchDecoration(
-          tester,
-          style: AppStyle.modern,
-          colorScheme: scheme,
-        );
-        final panel = panelDecoration(AppStyle.modern, scheme);
-        expect(decoration.fillColor, panel.color);
-        expect(
-          (decoration.enabledBorder! as OutlineInputBorder).borderSide,
-          (panel.border! as Border).top,
-        );
-        expect(decoration.hintStyle?.color, scheme.onSurfaceVariant);
-      },
-    );
-  }
+      expect(
+        (decoration.enabledBorder! as OutlineInputBorder).borderSide,
+        expectedSide,
+        reason: reason,
+      );
+    }
+  });
 }

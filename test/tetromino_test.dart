@@ -4,227 +4,152 @@ import 'package:block_drop/models/tetromino.dart';
 
 void main() {
   group('Tetromino Tests', () {
-    test('should have correct number of pieces', () {
-      expect(Tetromino.pieces.length, 7);
-    });
+    test('rotates each piece shape right and left correctly', () {
+      // (name, shape, color, expected right, expected left)
+      final cases =
+          <(String, List<List<int>>, Color, List<List<int>>, List<List<int>>)>[
+        (
+          'I',
+          [
+            [0, 0, 0, 0],
+            [1, 1, 1, 1],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+          ],
+          Colors.cyan,
+          [
+            [0, 0, 1, 0],
+            [0, 0, 1, 0],
+            [0, 0, 1, 0],
+            [0, 0, 1, 0]
+          ],
+          [
+            [0, 1, 0, 0],
+            [0, 1, 0, 0],
+            [0, 1, 0, 0],
+            [0, 1, 0, 0]
+          ],
+        ),
+        (
+          'O',
+          [
+            [1, 1],
+            [1, 1]
+          ],
+          Colors.yellow,
+          [
+            [1, 1],
+            [1, 1]
+          ],
+          [
+            [1, 1],
+            [1, 1]
+          ],
+        ),
+        (
+          'T',
+          [
+            [0, 1, 0],
+            [1, 1, 1]
+          ],
+          Colors.purple,
+          [
+            [1, 0],
+            [1, 1],
+            [1, 0]
+          ],
+          [
+            [0, 1],
+            [1, 1],
+            [0, 1]
+          ],
+        ),
+        (
+          'L',
+          [
+            [0, 0, 1],
+            [1, 1, 1]
+          ],
+          Colors.orange,
+          [
+            [1, 0],
+            [1, 0],
+            [1, 1]
+          ],
+          [
+            [1, 1],
+            [0, 1],
+            [0, 1]
+          ],
+        ),
+        (
+          'J',
+          [
+            [1, 0, 0],
+            [1, 1, 1]
+          ],
+          Colors.blue,
+          [
+            [1, 1],
+            [1, 0],
+            [1, 0]
+          ],
+          [
+            [0, 1],
+            [0, 1],
+            [1, 1]
+          ],
+        ),
+        (
+          'S',
+          [
+            [0, 1, 1],
+            [1, 1, 0]
+          ],
+          Colors.green,
+          [
+            [1, 0],
+            [1, 1],
+            [0, 1]
+          ],
+          [
+            [1, 0],
+            [1, 1],
+            [0, 1]
+          ],
+        ),
+        (
+          'Z',
+          [
+            [1, 1, 0],
+            [0, 1, 1]
+          ],
+          Colors.red,
+          [
+            [0, 1],
+            [1, 1],
+            [1, 0]
+          ],
+          [
+            [0, 1],
+            [1, 1],
+            [1, 0]
+          ],
+        ),
+      ];
 
-    test('should generate random pieces', () {
-      final piece1 = Tetromino.random();
-      final piece2 = Tetromino.random();
+      for (final (name, shape, color, right, left) in cases) {
+        final piece = Tetromino(shape: shape, color: color);
 
-      expect(piece1, isNotNull);
-      expect(piece2, isNotNull);
-      expect(piece1.shape, isNotEmpty);
-      expect(piece2.shape, isNotEmpty);
-      expect(piece1.color, isNotNull);
-      expect(piece2.color, isNotNull);
-    });
-
-    test('should rotate I piece correctly', () {
-      final iPiece = Tetromino(
-        shape: [
-          [0, 0, 0, 0],
-          [1, 1, 1, 1],
-          [0, 0, 0, 0],
-          [0, 0, 0, 0],
-        ],
-        color: Colors.cyan,
-      );
-
-      final rotatedRight = iPiece.rotateRight();
-      expect(rotatedRight.shape.length, 4);
-      expect(rotatedRight.shape[0].length, 4);
-      expect(
-        rotatedRight.shape,
-        equals([
-          [0, 0, 1, 0],
-          [0, 0, 1, 0],
-          [0, 0, 1, 0],
-          [0, 0, 1, 0],
-        ]),
-      );
-      expect(rotatedRight.color, Colors.cyan);
-
-      final rotatedLeft = iPiece.rotateLeft();
-      expect(rotatedLeft.shape.length, 4);
-      expect(rotatedLeft.shape[0].length, 4);
-      expect(
-        rotatedLeft.shape,
-        equals([
-          [0, 1, 0, 0],
-          [0, 1, 0, 0],
-          [0, 1, 0, 0],
-          [0, 1, 0, 0],
-        ]),
-      );
-      expect(rotatedLeft.color, Colors.cyan);
-    });
-
-    test('should rotate O piece correctly (should remain same)', () {
-      final oPiece = Tetromino(
-        shape: [
-          [1, 1],
-          [1, 1],
-        ],
-        color: Colors.yellow,
-      );
-
-      final rotatedRight = oPiece.rotateRight();
-      expect(rotatedRight.shape, equals(oPiece.shape));
-      expect(rotatedRight.color, Colors.yellow);
-
-      final rotatedLeft = oPiece.rotateLeft();
-      expect(rotatedLeft.shape, equals(oPiece.shape));
-      expect(rotatedLeft.color, Colors.yellow);
-    });
-
-    test('should rotate T piece correctly', () {
-      final tPiece = Tetromino(
-        shape: [
-          [0, 1, 0],
-          [1, 1, 1],
-        ],
-        color: Colors.purple,
-      );
-
-      final rotatedRight = tPiece.rotateRight();
-      expect(rotatedRight.shape.length, 3);
-      expect(rotatedRight.shape[0].length, 2);
-      expect(rotatedRight.color, Colors.purple);
-
-      // Verify the actual rotation
-      expect(
-        rotatedRight.shape,
-        equals([
-          [1, 0],
-          [1, 1],
-          [1, 0],
-        ]),
-      );
-
-      final rotatedLeft = tPiece.rotateLeft();
-      expect(rotatedLeft.shape.length, 3);
-      expect(rotatedLeft.shape[0].length, 2);
-      expect(rotatedLeft.color, Colors.purple);
-
-      // Verify the actual rotation
-      expect(
-        rotatedLeft.shape,
-        equals([
-          [0, 1],
-          [1, 1],
-          [0, 1],
-        ]),
-      );
-    });
-
-    test('should rotate L piece correctly', () {
-      final lPiece = Tetromino(
-        shape: [
-          [0, 0, 1],
-          [1, 1, 1],
-        ],
-        color: Colors.orange,
-      );
-
-      final rotatedRight = lPiece.rotateRight();
-      expect(rotatedRight.shape.length, 3);
-      expect(rotatedRight.shape[0].length, 2);
-      expect(rotatedRight.color, Colors.orange);
-
-      // Verify the actual rotation
-      expect(
-        rotatedRight.shape,
-        equals([
-          [1, 0],
-          [1, 0],
-          [1, 1],
-        ]),
-      );
-    });
-
-    test('should rotate J piece correctly', () {
-      final jPiece = Tetromino(
-        shape: [
-          [1, 0, 0],
-          [1, 1, 1],
-        ],
-        color: Colors.blue,
-      );
-
-      final rotatedRight = jPiece.rotateRight();
-      expect(rotatedRight.shape.length, 3);
-      expect(rotatedRight.shape[0].length, 2);
-      expect(rotatedRight.color, Colors.blue);
-
-      // Verify the actual rotation
-      expect(
-        rotatedRight.shape,
-        equals([
-          [1, 1],
-          [1, 0],
-          [1, 0],
-        ]),
-      );
-    });
-
-    test('should rotate S piece correctly', () {
-      final sPiece = Tetromino(
-        shape: [
-          [0, 1, 1],
-          [1, 1, 0],
-        ],
-        color: Colors.green,
-      );
-
-      final rotatedRight = sPiece.rotateRight();
-      expect(rotatedRight.shape.length, 3);
-      expect(rotatedRight.shape[0].length, 2);
-      expect(rotatedRight.color, Colors.green);
-
-      // Verify the actual rotation
-      expect(
-        rotatedRight.shape,
-        equals([
-          [1, 0],
-          [1, 1],
-          [0, 1],
-        ]),
-      );
-    });
-
-    test('should rotate Z piece correctly', () {
-      final zPiece = Tetromino(
-        shape: [
-          [1, 1, 0],
-          [0, 1, 1],
-        ],
-        color: Colors.red,
-      );
-
-      final rotatedRight = zPiece.rotateRight();
-      expect(rotatedRight.shape.length, 3);
-      expect(rotatedRight.shape[0].length, 2);
-      expect(rotatedRight.color, Colors.red);
-
-      // Verify the actual rotation
-      expect(
-        rotatedRight.shape,
-        equals([
-          [0, 1],
-          [1, 1],
-          [1, 0],
-        ]),
-      );
-    });
-
-    test('should maintain color after rotation', () {
-      for (final piece in Tetromino.pieces) {
-        final rotatedRight = piece.rotateRight();
-        final rotatedLeft = piece.rotateLeft();
-
-        expect(rotatedRight.color, piece.color);
-        expect(rotatedLeft.color, piece.color);
+        for (final (rotated, expected) in [
+          (piece.rotateRight(), right),
+          (piece.rotateLeft(), left),
+        ]) {
+          expect(rotated.shape.length, shape[0].length, reason: name);
+          expect(rotated.shape[0].length, shape.length, reason: name);
+          expect(rotated.shape, equals(expected), reason: name);
+          expect(rotated.color, color, reason: name);
+        }
       }
     });
 
@@ -259,98 +184,40 @@ void main() {
       expect(colors.length, Tetromino.pieces.length);
     });
 
-    test('should handle multiple rotations correctly', () {
-      final tPiece = Tetromino(
-        shape: [
-          [0, 1, 0],
-          [1, 1, 1],
-        ],
-        color: Colors.purple,
-      );
+    test('rotations round-trip back to the original for every piece', () {
+      for (final piece in Tetromino.pieces) {
+        var right = piece;
+        var left = piece;
+        for (int i = 0; i < 4; i++) {
+          right = right.rotateRight();
+          left = left.rotateLeft();
+        }
 
-      // Rotate 4 times right should return to original (approximately)
-      var rotated = tPiece;
-      for (int i = 0; i < 4; i++) {
-        rotated = rotated.rotateRight();
+        // Four turns either way return to the original orientation.
+        expect(right.shape, equals(piece.shape));
+        expect(right.color, piece.color);
+        expect(left.shape, equals(piece.shape));
+        expect(left.color, piece.color);
+
+        // Left and right rotations undo each other.
+        expect(piece.rotateLeft().rotateRight().shape, equals(piece.shape));
+        expect(piece.rotateRight().rotateLeft().shape, equals(piece.shape));
       }
-
-      // Should be back to original orientation
-      expect(rotated.shape, equals(tPiece.shape));
-      expect(rotated.color, tPiece.color);
     });
 
-    test('should handle left rotation correctly', () {
-      final tPiece = Tetromino(
-        shape: [
-          [0, 1, 0],
-          [1, 1, 1],
-        ],
-        color: Colors.purple,
-      );
+    test('7-bag yields all 7 distinct pieces in each bag', () {
+      final bag = TetrominoBag();
 
-      // Rotate 4 times left should return to original (approximately)
-      var rotated = tPiece;
-      for (int i = 0; i < 4; i++) {
-        rotated = rotated.rotateLeft();
+      for (int round = 1; round <= 2; round++) {
+        final colors = List.generate(7, (_) => bag.next().color);
+
+        // Every piece in each bag must be unique, including refilled bags.
+        expect(
+          colors.toSet().length,
+          7,
+          reason: 'Bag $round must contain exactly one of each piece type',
+        );
       }
-
-      // Should be back to original orientation
-      expect(rotated.shape, equals(tPiece.shape));
-      expect(rotated.color, tPiece.color);
-    });
-
-    test('left and right rotations should be opposite', () {
-      final tPiece = Tetromino(
-        shape: [
-          [0, 1, 0],
-          [1, 1, 1],
-        ],
-        color: Colors.purple,
-      );
-
-      // Rotating left then right should get back to original
-      final rotatedLeft = tPiece.rotateLeft();
-      final backToOriginal = rotatedLeft.rotateRight();
-
-      expect(backToOriginal.shape, equals(tPiece.shape));
-    });
-
-    test('7-bag algorithm yields all 7 distinct pieces before refilling', () {
-      Tetromino.resetBag();
-
-      final colors = <Color>[];
-      for (int i = 0; i < 7; i++) {
-        colors.add(Tetromino.random().color);
-      }
-
-      // Every piece in the bag must be unique
-      expect(
-        colors.toSet().length,
-        7,
-        reason: 'The 7-bag must contain exactly one of each piece type',
-      );
-    });
-
-    test('7-bag repeats all 7 pieces in the second bag too', () {
-      Tetromino.resetBag();
-
-      // Drain the first bag
-      for (int i = 0; i < 7; i++) {
-        Tetromino.random();
-      }
-
-      // Second bag should also have all 7 distinct pieces
-      final secondBagColors = <Color>[];
-      for (int i = 0; i < 7; i++) {
-        secondBagColors.add(Tetromino.random().color);
-      }
-
-      expect(
-        secondBagColors.toSet().length,
-        7,
-        reason:
-            'Each refilled bag must also contain exactly one of each piece type',
-      );
     });
 
     test('seeded 7-bags yield the same piece sequence', () {

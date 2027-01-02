@@ -5,11 +5,31 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('Brazilian Portuguese uses the pt-BR locale', () {
-    expect(
-      AppLocalizations.supportedLocales,
-      contains(const Locale('pt', 'BR')),
-    );
+  test('each listed locale is supported and translated', () {
+    // (locale, Settings, Game Over); null means only support is checked.
+    const cases = <(Locale, String?, String?)>[
+      (Locale('pt', 'BR'), null, null),
+      (Locale('pl'), 'Ustawienia', 'Koniec gry'),
+      (Locale('nl'), 'Instellingen', 'Spel voorbij'),
+      (Locale('it'), 'Impostazioni', 'Partita finita'),
+      (Locale('bn'), 'সেটিংস', 'খেলা শেষ'),
+      (Locale('ur'), 'ترتیبات', 'کھیل ختم'),
+      (Locale('fa'), 'تنظیمات', 'پایان بازی'),
+      (Locale('ms'), 'Tetapan', 'Permainan Tamat'),
+      (Locale('uk'), 'Налаштування', 'Гру завершено'),
+    ];
+
+    for (final (locale, settings, gameOver) in cases) {
+      expect(AppLocalizations.supportedLocales, contains(locale));
+
+      final localizations = AppLocalizations(locale);
+      if (settings != null) {
+        expect(localizations.text('Settings'), settings, reason: '$locale');
+      }
+      if (gameOver != null) {
+        expect(localizations.text('Game Over'), gameOver, reason: '$locale');
+      }
+    }
   });
 
   test('European Portuguese uses the pt-PT locale and translations', () {
@@ -55,70 +75,6 @@ void main() {
         reason: '${entry.key} must have the complete translation key set',
       );
     }
-  });
-
-  test('Polish locale is supported and translated', () {
-    expect(AppLocalizations.supportedLocales, contains(const Locale('pl')));
-
-    const polish = AppLocalizations(Locale('pl'));
-    expect(polish.text('Settings'), 'Ustawienia');
-    expect(polish.text('Game Over'), 'Koniec gry');
-  });
-
-  test('Dutch locale is supported and translated', () {
-    expect(AppLocalizations.supportedLocales, contains(const Locale('nl')));
-
-    const dutch = AppLocalizations(Locale('nl'));
-    expect(dutch.text('Settings'), 'Instellingen');
-    expect(dutch.text('Game Over'), 'Spel voorbij');
-  });
-
-  test('Italian locale is supported and translated', () {
-    expect(AppLocalizations.supportedLocales, contains(const Locale('it')));
-
-    const italian = AppLocalizations(Locale('it'));
-    expect(italian.text('Settings'), 'Impostazioni');
-    expect(italian.text('Game Over'), 'Partita finita');
-  });
-
-  test('Bengali locale is supported and translated', () {
-    expect(AppLocalizations.supportedLocales, contains(const Locale('bn')));
-
-    const bengali = AppLocalizations(Locale('bn'));
-    expect(bengali.text('Settings'), 'সেটিংস');
-    expect(bengali.text('Game Over'), 'খেলা শেষ');
-  });
-
-  test('Urdu locale is supported and translated', () {
-    expect(AppLocalizations.supportedLocales, contains(const Locale('ur')));
-
-    const urdu = AppLocalizations(Locale('ur'));
-    expect(urdu.text('Settings'), 'ترتیبات');
-    expect(urdu.text('Game Over'), 'کھیل ختم');
-  });
-
-  test('Persian locale is supported and translated', () {
-    expect(AppLocalizations.supportedLocales, contains(const Locale('fa')));
-
-    const persian = AppLocalizations(Locale('fa'));
-    expect(persian.text('Settings'), 'تنظیمات');
-    expect(persian.text('Game Over'), 'پایان بازی');
-  });
-
-  test('Malay locale is supported and translated', () {
-    expect(AppLocalizations.supportedLocales, contains(const Locale('ms')));
-
-    const malay = AppLocalizations(Locale('ms'));
-    expect(malay.text('Settings'), 'Tetapan');
-    expect(malay.text('Game Over'), 'Permainan Tamat');
-  });
-
-  test('Ukrainian locale is supported and translated', () {
-    expect(AppLocalizations.supportedLocales, contains(const Locale('uk')));
-
-    const ukrainian = AppLocalizations(Locale('uk'));
-    expect(ukrainian.text('Settings'), 'Налаштування');
-    expect(ukrainian.text('Game Over'), 'Гру завершено');
   });
 
   test('Traditional Chinese uses the Hant translation set', () {

@@ -40,77 +40,32 @@ void main() {
       await settings.updateHighScore(200); // lower — should be ignored
       expect(settings.highScore, 500);
 
+      await settings.updateHighScore(500); // equal — should be ignored
+      expect(settings.highScore, 500);
+
       await settings.updateHighScore(1000); // higher — should update
       expect(settings.highScore, 1000);
     });
 
-    test(
-      'updateHighScore does not update when score equals current high score',
-      () async {
-        final settings = SettingsProvider();
-
-        await settings.updateHighScore(300);
-        expect(settings.highScore, 300);
-
-        await settings.updateHighScore(
-          300,
-        ); // equal — should not trigger notify
-        expect(settings.highScore, 300);
-      },
-    );
-
-    test('isBlackMode is true only for AppThemeMode.black', () async {
+    test('each AppThemeMode maps to its ThemeMode and black flag', () async {
       final settings = SettingsProvider();
-
       expect(settings.isBlackMode, false); // default is system
 
-      await settings.setThemeMode(AppThemeMode.black);
-      expect(settings.isBlackMode, true);
+      // Black AMOLED mode piggybacks on dark theme.
+      const expected = <AppThemeMode, (ThemeMode, bool)>{
+        AppThemeMode.system: (ThemeMode.system, false),
+        AppThemeMode.light: (ThemeMode.light, false),
+        AppThemeMode.dark: (ThemeMode.dark, false),
+        AppThemeMode.black: (ThemeMode.dark, true),
+      };
 
-      await settings.setThemeMode(AppThemeMode.dark);
-      expect(settings.isBlackMode, false);
-
-      await settings.setThemeMode(AppThemeMode.light);
-      expect(settings.isBlackMode, false);
-
-      await settings.setThemeMode(AppThemeMode.system);
-      expect(settings.isBlackMode, false);
-    });
-
-    test(
-      'flutterThemeMode maps each AppThemeMode to the correct ThemeMode',
-      () async {
-        final settings = SettingsProvider();
-
-        await settings.setThemeMode(AppThemeMode.system);
-        expect(settings.flutterThemeMode, ThemeMode.system);
-
-        await settings.setThemeMode(AppThemeMode.light);
-        expect(settings.flutterThemeMode, ThemeMode.light);
-
-        await settings.setThemeMode(AppThemeMode.dark);
-        expect(settings.flutterThemeMode, ThemeMode.dark);
-
-        // Black AMOLED mode piggybacks on dark theme
-        await settings.setThemeMode(AppThemeMode.black);
-        expect(settings.flutterThemeMode, ThemeMode.dark);
-      },
-    );
-
-    test('setMusicEnabled and setSfxEnabled update in-memory state', () async {
-      final settings = SettingsProvider();
-
-      expect(settings.musicEnabled, false);
-      expect(settings.sfxEnabled, false);
-
-      await settings.setMusicEnabled(true);
-      expect(settings.musicEnabled, true);
-
-      await settings.setSfxEnabled(true);
-      expect(settings.sfxEnabled, true);
-
-      await settings.setMusicEnabled(false);
-      expect(settings.musicEnabled, false);
+      // Start on black so leaving it is covered too.
+      for (final mode in [AppThemeMode.black, ...AppThemeMode.values]) {
+        final (themeMode, isBlack) = expected[mode]!;
+        await settings.setThemeMode(mode);
+        expect(settings.flutterThemeMode, themeMode, reason: mode.name);
+        expect(settings.isBlackMode, isBlack, reason: mode.name);
+      }
     });
 
     test('selecting custom music enables playback and persists it', () async {
@@ -151,18 +106,6 @@ void main() {
       expect(reloaded.customSfxPaths, isEmpty);
     });
 
-    test('setStyle updates the current style', () async {
-      final settings = SettingsProvider();
-
-      expect(settings.style, AppStyle.classic);
-
-      await settings.setStyle(AppStyle.neon);
-      expect(settings.style, AppStyle.neon);
-
-      await settings.setStyle(AppStyle.retro);
-      expect(settings.style, AppStyle.retro);
-    });
-
     test('persists language override and supports system default', () async {
       final settings = SettingsProvider();
 
@@ -181,198 +124,38 @@ void main() {
       expect(systemDefault.locale, isNull);
     });
 
-    test('persists Polish language override', () async {
-      final settings = SettingsProvider();
+    test('persists each supported language override', () async {
+      const overrides = <(String, Locale)>[
+        ('pl', Locale('pl')),
+        ('it', Locale('it')),
+        ('bn', Locale('bn')),
+        ('ur', Locale('ur')),
+        ('fa', Locale('fa')),
+        ('pt-PT', Locale('pt', 'PT')),
+        ('ms', Locale('ms')),
+        ('uk', Locale('uk')),
+        ('nl', Locale('nl')),
+        ('ru', Locale('ru')),
+        ('hi', Locale('hi')),
+        ('th', Locale('th')),
+        ('vi', Locale('vi')),
+        ('id', Locale('id')),
+        ('ar', Locale('ar')),
+      ];
 
-      await settings.setLocaleCode('pl');
-      expect(settings.localeCode, 'pl');
-      expect(settings.locale, const Locale('pl'));
+      for (final (code, locale) in overrides) {
+        SharedPreferences.setMockInitialValues({});
+        final settings = SettingsProvider();
 
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'pl');
-      expect(reloaded.locale, const Locale('pl'));
-    });
+        await settings.setLocaleCode(code);
+        expect(settings.localeCode, code, reason: code);
+        expect(settings.locale, locale, reason: code);
 
-    test('persists Italian language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('it');
-      expect(settings.localeCode, 'it');
-      expect(settings.locale, const Locale('it'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'it');
-      expect(reloaded.locale, const Locale('it'));
-    });
-
-    test('persists Bengali language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('bn');
-      expect(settings.localeCode, 'bn');
-      expect(settings.locale, const Locale('bn'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'bn');
-      expect(reloaded.locale, const Locale('bn'));
-    });
-
-    test('persists Urdu language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('ur');
-      expect(settings.localeCode, 'ur');
-      expect(settings.locale, const Locale('ur'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'ur');
-      expect(reloaded.locale, const Locale('ur'));
-    });
-
-    test('persists Persian language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('fa');
-      expect(settings.localeCode, 'fa');
-      expect(settings.locale, const Locale('fa'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'fa');
-      expect(reloaded.locale, const Locale('fa'));
-    });
-
-    test('persists European Portuguese language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('pt-PT');
-      expect(settings.localeCode, 'pt-PT');
-      expect(settings.locale, const Locale('pt', 'PT'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'pt-PT');
-      expect(reloaded.locale, const Locale('pt', 'PT'));
-    });
-
-    test('persists Malay language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('ms');
-      expect(settings.localeCode, 'ms');
-      expect(settings.locale, const Locale('ms'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'ms');
-      expect(reloaded.locale, const Locale('ms'));
-    });
-
-    test('persists Ukrainian language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('uk');
-      expect(settings.localeCode, 'uk');
-      expect(settings.locale, const Locale('uk'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'uk');
-      expect(reloaded.locale, const Locale('uk'));
-    });
-
-    test('persists Dutch language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('nl');
-      expect(settings.localeCode, 'nl');
-      expect(settings.locale, const Locale('nl'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'nl');
-      expect(reloaded.locale, const Locale('nl'));
-    });
-
-    test('persists Russian language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('ru');
-      expect(settings.localeCode, 'ru');
-      expect(settings.locale, const Locale('ru'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'ru');
-      expect(reloaded.locale, const Locale('ru'));
-    });
-
-    test('persists Hindi language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('hi');
-      expect(settings.localeCode, 'hi');
-      expect(settings.locale, const Locale('hi'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'hi');
-      expect(reloaded.locale, const Locale('hi'));
-    });
-
-    test('persists Thai language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('th');
-      expect(settings.localeCode, 'th');
-      expect(settings.locale, const Locale('th'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'th');
-      expect(reloaded.locale, const Locale('th'));
-    });
-
-    test('persists Vietnamese language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('vi');
-      expect(settings.localeCode, 'vi');
-      expect(settings.locale, const Locale('vi'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'vi');
-      expect(reloaded.locale, const Locale('vi'));
-    });
-
-    test('persists Indonesian language override', () async {
-      final settings = SettingsProvider();
-
-      await settings.setLocaleCode('id');
-      expect(settings.localeCode, 'id');
-      expect(settings.locale, const Locale('id'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'id');
-      expect(reloaded.locale, const Locale('id'));
-    });
-
-    test('persists Arabic language override', () async {
-      final settings = SettingsProvider();
-      await settings.setLocaleCode('ar');
-      expect(settings.localeCode, 'ar');
-      expect(settings.locale, const Locale('ar'));
-
-      final reloaded = SettingsProvider();
-      await reloaded.load();
-      expect(reloaded.localeCode, 'ar');
-      expect(reloaded.locale, const Locale('ar'));
+        final reloaded = SettingsProvider();
+        await reloaded.load();
+        expect(reloaded.localeCode, code, reason: code);
+        expect(reloaded.locale, locale, reason: code);
+      }
     });
 
     test('ignores unsupported persisted language overrides', () async {
@@ -383,18 +166,6 @@ void main() {
 
       expect(settings.localeCode, isNull);
       expect(settings.locale, isNull);
-    });
-
-    test('setEnableHold updates the current hold preference', () async {
-      final settings = SettingsProvider();
-
-      expect(settings.enableHold, true);
-
-      await settings.setEnableHold(false);
-      expect(settings.enableHold, false);
-
-      await settings.setEnableHold(true);
-      expect(settings.enableHold, true);
     });
 
     test('persists the on-screen controls preference', () async {

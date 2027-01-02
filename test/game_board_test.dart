@@ -175,76 +175,47 @@ void main() {
     logic.dispose();
   });
 
-  testWidgets('left-half tap calls left rotation only', (tester) async {
-    final gameLogic = GameLogic();
-    gameLogic.startGame();
-    var leftTaps = 0;
-    var rightTaps = 0;
+  testWidgets('each board half calls only its own rotation', (tester) async {
+    // (horizontal tap position, expected left taps, expected right taps)
+    for (final (fraction, expectedLeft, expectedRight) in const [
+      (0.25, 1, 0),
+      (0.75, 0, 1),
+    ]) {
+      final gameLogic = GameLogic();
+      gameLogic.startGame();
+      var leftTaps = 0;
+      var rightTaps = 0;
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Center(
-          child: SizedBox(
-            width: 240,
-            height: 480,
-            child: GameBoard(
-              board: gameLogic.board,
-              previewRows: GameConstants.previewRows,
-              gameLogic: gameLogic,
-              style: AppStyle.modern,
-              onLeftTap: () => leftTaps++,
-              onRightTap: () => rightTaps++,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 240,
+              height: 480,
+              child: GameBoard(
+                board: gameLogic.board,
+                previewRows: GameConstants.previewRows,
+                gameLogic: gameLogic,
+                style: AppStyle.modern,
+                onLeftTap: () => leftTaps++,
+                onRightTap: () => rightTaps++,
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
 
-    final rect = tester.getRect(find.byType(GameBoard));
-    await tester.tapAt(Offset(rect.left + rect.width * 0.25, rect.center.dy));
-    await tester.pump();
+      final rect = tester.getRect(find.byType(GameBoard));
+      await tester
+          .tapAt(Offset(rect.left + rect.width * fraction, rect.center.dy));
+      await tester.pump();
 
-    expect(leftTaps, 1);
-    expect(rightTaps, 0);
+      expect(leftTaps, expectedLeft, reason: 'tap at $fraction');
+      expect(rightTaps, expectedRight, reason: 'tap at $fraction');
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    gameLogic.dispose();
-  });
-
-  testWidgets('right-half tap calls right rotation only', (tester) async {
-    final gameLogic = GameLogic();
-    gameLogic.startGame();
-    var leftTaps = 0;
-    var rightTaps = 0;
-
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Center(
-          child: SizedBox(
-            width: 240,
-            height: 480,
-            child: GameBoard(
-              board: gameLogic.board,
-              previewRows: GameConstants.previewRows,
-              gameLogic: gameLogic,
-              style: AppStyle.modern,
-              onLeftTap: () => leftTaps++,
-              onRightTap: () => rightTaps++,
-            ),
-          ),
-        ),
-      ),
-    );
-
-    final rect = tester.getRect(find.byType(GameBoard));
-    await tester.tapAt(Offset(rect.left + rect.width * 0.75, rect.center.dy));
-    await tester.pump();
-
-    expect(leftTaps, 0);
-    expect(rightTaps, 1);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    gameLogic.dispose();
+      await tester.pumpWidget(const SizedBox.shrink());
+      gameLogic.dispose();
+    }
   });
 
   testWidgets('columns stay left-to-right under an RTL locale', (tester) async {

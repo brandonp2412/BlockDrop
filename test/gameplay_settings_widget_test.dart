@@ -84,7 +84,8 @@ void main() {
     expect(settings.localeCode, 'de');
   });
 
-  testWidgets('language picker exposes Italian', (tester) async {
+  testWidgets('language picker exposes every listed native language name',
+      (tester) async {
     final settings = SettingsProvider();
     await tester.pumpWidget(
       MaterialApp(home: SettingsScreen(settings: settings)),
@@ -104,242 +105,25 @@ void main() {
     await tester.tap(languageDropdown);
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('Italiano'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Italiano'), findsOneWidget);
-  });
-
-  testWidgets('language picker exposes Bengali', (tester) async {
-    final settings = SettingsProvider();
-    await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
-    );
-
-    final languageDropdown = find.byKey(const Key('settingsLanguageDropdown'));
-    await tester.scrollUntilVisible(
-      languageDropdown,
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(
-      tester.element(languageDropdown),
-      alignment: 0.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('বাংলা'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('বাংলা'), findsOneWidget);
-  });
-
-  testWidgets('language picker exposes Urdu', (tester) async {
-    final settings = SettingsProvider();
-    await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
-    );
-
-    final languageDropdown = find.byKey(const Key('settingsLanguageDropdown'));
-    await tester.scrollUntilVisible(
-      languageDropdown,
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(
-      tester.element(languageDropdown),
-      alignment: 0.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('اردو'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('اردو'), findsOneWidget);
-  });
-
-  testWidgets('language picker exposes Persian', (tester) async {
-    final settings = SettingsProvider();
-    await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
-    );
-
-    final languageDropdown = find.byKey(const Key('settingsLanguageDropdown'));
-    await tester.scrollUntilVisible(
-      languageDropdown,
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(
-      tester.element(languageDropdown),
-      alignment: 0.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('فارسی'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('فارسی'), findsOneWidget);
-  });
-
-  testWidgets('language picker exposes European Portuguese', (tester) async {
-    final settings = SettingsProvider();
-    await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
-    );
-
-    final languageDropdown = find.byKey(const Key('settingsLanguageDropdown'));
-    await tester.scrollUntilVisible(
-      languageDropdown,
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(
-      tester.element(languageDropdown),
-      alignment: 0.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('Português (Portugal)'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Português (Portugal)'), findsOneWidget);
-  });
-
-  testWidgets('language picker exposes Malay', (tester) async {
-    final settings = SettingsProvider();
-    await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
-    );
-
-    final languageDropdown = find.byKey(const Key('settingsLanguageDropdown'));
-    await tester.scrollUntilVisible(
-      languageDropdown,
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(
-      tester.element(languageDropdown),
-      alignment: 0.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('Bahasa Melayu'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Bahasa Melayu'), findsOneWidget);
-  });
-
-  testWidgets('language picker exposes Ukrainian', (tester) async {
-    final settings = SettingsProvider();
-    await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
-    );
-
-    final languageDropdown = find.byKey(const Key('settingsLanguageDropdown'));
-    await tester.scrollUntilVisible(
-      languageDropdown,
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(
-      tester.element(languageDropdown),
-      alignment: 0.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('Українська'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Українська'), findsOneWidget);
-  });
-
-  testWidgets('language picker exposes Dutch', (tester) async {
-    final settings = SettingsProvider();
-    await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
-    );
-
-    final languageDropdown = find.byKey(const Key('settingsLanguageDropdown'));
-    await tester.scrollUntilVisible(
-      languageDropdown,
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(
-      tester.element(languageDropdown),
-      alignment: 0.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('Nederlands'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Nederlands'), findsOneWidget);
-  });
-
-  testWidgets('language picker exposes Traditional Chinese', (tester) async {
-    final settings = SettingsProvider();
-    await tester.pumpWidget(
-      MaterialApp(home: SettingsScreen(settings: settings)),
-    );
-
-    final languageDropdown = find.byKey(const Key('settingsLanguageDropdown'));
-    await tester.scrollUntilVisible(
-      languageDropdown,
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await Scrollable.ensureVisible(
-      tester.element(languageDropdown),
-      alignment: 0.5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(languageDropdown);
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.text('中文（简体）'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('中文（简体）'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('中文（繁體）'),
-      120,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('中文（繁體）'), findsOneWidget);
+    final menu = find.byType(Scrollable).last;
+    for (final name in [
+      'Italiano',
+      'বাংলা',
+      'اردو',
+      'فارسی',
+      'Português (Portugal)',
+      'Bahasa Melayu',
+      'Українська',
+      'Nederlands',
+      '中文（简体）',
+      '中文（繁體）',
+    ]) {
+      // Return to the top so each name is found regardless of list order.
+      await tester.drag(menu, const Offset(0, 100000));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(name), 120, scrollable: menu);
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
   });
 
   testWidgets('maximum level picker offers unlimited progression',
