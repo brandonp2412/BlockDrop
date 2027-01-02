@@ -84,6 +84,15 @@ patrol:
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
+dependency_overrides:
+  # https://github.com/bluefireteam/audioplayers/pull/2019
+  # Prevent native Windows crashes when Media Foundation is unavailable.
+  # Same pin as Flex.
+  audioplayers_windows:
+    git:
+      url: https://github.com/bluefireteam/audioplayers.git
+      ref: 1dab3825cba3b21fd2fe2ec0cf333271da6c49e6
+      path: packages/audioplayers_windows
 flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
